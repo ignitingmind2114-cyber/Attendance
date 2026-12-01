@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class 11th Science — Attendance & Reports</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans min-h-screen pb-24 md:pb-10 antialiased selection:bg-cyan-500/30 selection:text-cyan-200 transition-colors duration-200">
+
+  <!-- ===================================================================== -->
+  <!-- TOP HEADER                                                            -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex items-center justify-between gap-3">
+        <!-- Brand & Class Title -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-cyan-500/20">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 id="headerClassName" class="text-base sm:text-lg font-extrabold tracking-tight truncate">Class 11th Science</h1>
+            <p id="headerTeacherName" class="text-xs text-slate-500 dark:text-slate-400 truncate">Class Teacher Dashboard</p>
+          </div>
+        </div>
+
+        <!-- Right Controls: Sync Indicator & Theme Toggle -->
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Sync Status Badge -->
+          <div id="syncBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="syncText" class="hidden sm:inline">Connecting...</span>
+          </div>
+
+          <!-- Theme Toggle Button -->
+          <button
+            id="themeToggleBtn"
+            type="button"
+            aria-label="Toggle Light/Dark Theme"
+            class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-400 border border-slate-200 dark:border-slate-700 transition active:scale-95"
+          >
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="sunIcon" class="w-5 h-5 block dark:block hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Top Tab Navigation -->
+      <nav class="hidden md:flex items-center gap-1.5 mt-3 pt-2 border-t border-slate-200/80 dark:border-slate-800/80" aria-label="Main Navigation">
+        <button data-tab="attendance" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
+          Take Attendance
+        </button>
+        <button data-tab="roster" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+          Roster Management
+        </button>
+        <button data-tab="reports" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+          History &amp; Monthly CSV
+        </button>
+        <button data-tab="backup" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+          Settings &amp; Backup
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT CONTAINER                                                -->
+  <!-- ===================================================================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: TAKE ATTENDANCE                                              -->
+    <!-- =================================================================== -->
+    <section id="tab-attendance" class="tab-panel space-y-5">
+      <!-- Date & Live Stats Bar -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-center gap-3">
+            <label for="attendanceDate" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Date</label>
+            <input
+              id="attendanceDate"
+              type="date"
+              class="px-3 py-2 text-sm font-semibold rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            />
+            <span id="dateSavedBadge" class="hidden px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+              Saved Record
+            </span>
+          </div>
+
+          <button
+            id="saveAttendanceBtn"
+            type="button"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold text-slate-950 bg-cyan-400 hover:bg-cyan-300 rounded-xl shadow-md shadow-cyan-500/20 transition active:scale-95"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span>Save Attendance</span>
+          </button>
+        </div>
+
+        <!-- 4 Live Stats -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-4">
+          <div class="rounded-xl p-3 bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total</p>
+            <p id="statTotal" class="text-2xl font-extrabold mt-0.5">0</p>
+          </div>
+          <div class="rounded-xl p-3 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/25">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Present</p>
+            <p id="statPresent" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">0</p>
+          </div>
+          <div class="rounded-xl p-3 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/25">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400">Absent</p>
+            <p id="statAbsent" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-0.5">0</p>
+          </div>
+          <div class="rounded-xl p-3 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/25">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Attendance %</p>
+            <p id="statPercent" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-0.5">0%</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-Column Workspace: Marking + WhatsApp Preview -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left: Quick Roll & Student Grid -->
+        <div class="lg:col-span-7 space-y-4">
+          <!-- Quick Roll Input -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+            <label for="quickRollInput" class="block text-sm font-bold mb-1.5">
+              Quick Roll Input
+              <span class="text-xs font-normal text-slate-500 dark:text-slate-400">(Type roll numbers to toggle absent, e.g. 3, 7, 14)</span>
+            </label>
+            <form id="quickRollForm" class="flex gap-2">
+              <input
+                id="quickRollInput"
+                type="text"
+                placeholder="e.g. 2, 5, 9"
+                class="flex-1 min-w-0 px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              />
+              <button
+                type="submit"
+                class="px-4 py-2.5 text-sm font-bold text-white bg-rose-600 hover:bg-rose-500 rounded-xl transition active:scale-95 shrink-0"
+              >
+                Toggle Absent
+              </button>
+            </form>
+          </div>
+
+          <!-- Search + Student Tappable Grid -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <div class="relative flex-1">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <input
+                  id="attendanceSearchInput"
+                  type="text"
+                  placeholder="Search roll no. or student name..."
+                  class="w-full pl-10 pr-3.5 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                />
+              </div>
+              <button
+                id="markAllPresentBtn"
+                type="button"
+                class="px-3.5 py-2 text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-500/15 hover:bg-emerald-200 dark:hover:bg-emerald-500/25 border border-emerald-200 dark:border-emerald-500/30 rounded-xl transition active:scale-95 shrink-0"
+              >
+                Mark All Present
+              </button>
+            </div>
+
+            <div id="attendanceGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              <!-- Tappable student cards rendered by JS -->
+            </div>
+
+            <div id="attendanceEmptyState" class="hidden text-center py-8 text-sm text-slate-500 dark:text-slate-400">
+              No students match your search.
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: WhatsApp Absentee Message Panel -->
+        <aside class="lg:col-span-5 lg:sticky lg:top-28">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+            <div class="px-4 py-3.5 bg-slate-900 dark:bg-slate-800/90 text-white flex items-center justify-between border-b border-slate-800 dark:border-slate-700">
+              <div class="flex items-center gap-2">
+                <svg class="w-5 h-5 text-emerald-400" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+                </svg>
+                <h2 class="text-sm font-bold">WhatsApp Absentee Message</h2>
+              </div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Live Preview</span>
+            </div>
+
+            <!-- Format Toggles -->
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 space-y-3 bg-slate-50/70 dark:bg-slate-900/50">
+              <div class="flex flex-wrap gap-x-4 gap-y-2">
+                <label class="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer select-none">
+                  <input id="optShowRolls" type="checkbox" checked class="w-4 h-4 rounded text-cyan-500 focus:ring-cyan-500 border-slate-300 dark:border-slate-600 dark:bg-slate-800" />
+                  Roll Numbers
+                </label>
+                <label class="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer select-none">
+                  <input id="optShowSummary" type="checkbox" checked class="w-4 h-4 rounded text-cyan-500 focus:ring-cyan-500 border-slate-300 dark:border-slate-600 dark:bg-slate-800" />
+                  Attendance Summary
+                </label>
+              </div>
+              <div>
+                <input
+                  id="optClosingNote"
+                  type="text"
+                  placeholder="Optional closing note (e.g. Parents please note.)"
+                  class="w-full px-3 py-2 text-xs rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                />
+              </div>
+            </div>
+
+            <!-- Message Preview Bubble -->
+            <div class="p-4 space-y-4">
+              <div class="rounded-xl p-3.5 bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <pre id="whatsappPreview" class="whitespace-pre-wrap font-sans text-sm leading-relaxed text-slate-800 dark:text-slate-200 break-words"></pre>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  id="copyWhatsappBtn"
+                  type="button"
+                  class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-bold text-slate-950 bg-cyan-400 hover:bg-cyan-300 rounded-xl shadow-sm transition active:scale-95"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  Copy for WhatsApp
+                </button>
+                <a
+                  id="openWhatsappLink"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-xl shadow-sm transition active:scale-95"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                  </svg>
+                  Open in WhatsApp
+                </a>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: ROSTER MANAGEMENT                                            -->
+    <!-- =================================================================== -->
+    <section id="tab-roster" class="tab-panel hidden space-y-5">
+      <!-- Class & Teacher Info Card -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <h2 class="text-base font-bold mb-3">Class &amp; Teacher Details</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="classNameSetting" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Class / Division Name</label>
+            <input
+              id="classNameSetting"
+              type="text"
+              placeholder="e.g. Class 11th Science"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            />
+          </div>
+          <div>
+            <label for="teacherNameSetting" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Class Teacher Name</label>
+            <input
+              id="teacherNameSetting"
+              type="text"
+              placeholder="e.g. Prof. Sharma"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            />
+          </div>
+        </div>
+        <div class="mt-3 flex justify-end">
+          <button
+            id="saveClassInfoBtn"
+            type="button"
+            class="px-4 py-2 text-xs sm:text-sm font-bold text-slate-950 bg-cyan-400 hover:bg-cyan-300 rounded-xl transition active:scale-95"
+          >
+            Save Class Details
+          </button>
+        </div>
+      </div>
+
+      <!-- Add Single Student Form -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-base font-bold">Add Student</h2>
+          <button
+            id="openBulkModalBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-500/15 hover:bg-amber-200 dark:hover:bg-amber-500/25 border border-amber-200 dark:border-amber-500/30 rounded-xl transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+            Bulk Paste Roster
+          </button>
+        </div>
+        <form id="addStudentForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <input
+            id="addRollInput"
+            type="number"
+            min="1"
+            placeholder="Roll No."
+            required
+            class="sm:col-span-2 px-3 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+          />
+          <input
+            id="addNameInput"
+            type="text"
+            placeholder="Student Full Name"
+            required
+            class="sm:col-span-4 px-3 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+          />
+          <input
+            id="addPhoneInput"
+            type="tel"
+            placeholder="Parent Phone (optional)"
+            class="sm:col-span-3 px-3 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+          />
+          <input
+            id="addNotesInput"
+            type="text"
+            placeholder="Notes (optional)"
+            class="sm:col-span-3 px-3 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+          />
+          <div class="sm:col-span-12 flex justify-end">
+            <button
+              type="submit"
+              class="w-full sm:w-auto px-5 py-2.5 text-sm font-bold text-slate-950 bg-cyan-400 hover:bg-cyan-300 rounded-xl transition active:scale-95"
+            >
+              + Add Student
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Full Searchable Roster Table/List -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <h2 class="text-base font-bold">Student Roster (<span id="rosterCountBadge">0</span>)</h2>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="rosterSearchInput"
+              type="text"
+              placeholder="Search name, roll, phone..."
+              class="px-3.5 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            />
+            <button
+              id="sortRollBtn"
+              type="button"
+              class="px-3.5 py-2 text-xs font-bold rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition shrink-0"
+            >
+              Sort by Roll No.
+            </button>
+          </div>
+        </div>
+
+        <div id="rosterListContainer" class="divide-y divide-slate-200 dark:divide-slate-800">
+          <!-- Roster rows rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: HISTORY & MONTHLY REPORTS                                    -->
+    <!-- =================================================================== -->
+    <section id="tab-reports" class="tab-panel hidden space-y-5">
+      <!-- Month & Year Selector + CSV Export -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <label for="reportMonthInput" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Select Month</label>
+          <input
+            id="reportMonthInput"
+            type="month"
+            class="px-3 py-2 text-sm font-semibold rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+          />
+        </div>
+        <button
+          id="exportCsvBtn"
+          type="button"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-xl shadow-sm transition active:scale-95"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Export Monthly CSV
+        </button>
+      </div>
+
+      <!-- Saved Daily Logs -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <h2 class="text-base font-bold mb-3">Saved Daily Attendance Logs (<span id="monthLogsCount">0</span> days)</h2>
+        <div id="dailyLogsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- Daily log cards rendered by JS -->
+        </div>
+        <div id="dailyLogsEmpty" class="hidden text-center py-6 text-sm text-slate-500 dark:text-slate-400">
+          No attendance records saved for this month yet.
+        </div>
+      </div>
+
+      <!-- Monthly Student Summary Table -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-base font-bold">Monthly Student Summary</h2>
+          <span class="text-xs font-semibold text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-500/15 px-2.5 py-1 rounded-lg">
+            Below 75% highlighted
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <th class="py-2.5 pr-3">Roll</th>
+                <th class="py-2.5 px-3">Student Name</th>
+                <th class="py-2.5 px-3 text-center">Working Days</th>
+                <th class="py-2.5 px-3 text-center">Present</th>
+                <th class="py-2.5 px-3 text-center">Absent</th>
+                <th class="py-2.5 pl-3 text-right">Attendance %</th>
+              </tr>
+            </thead>
+            <tbody id="monthlySummaryBody" class="divide-y divide-slate-200 dark:divide-slate-800">
+              <!-- Rows rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: SETTINGS & BACKUP                                            -->
+    <!-- =================================================================== -->
+    <section id="tab-backup" class="tab-panel hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-lg font-bold">Data Backup &amp; Restore</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Your class settings, student roster, and daily attendance records are automatically synced to the cloud. You can also download a full backup file anytime or restore from a previous backup.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <!-- Export JSON -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+            <h3 class="text-sm font-bold">Export Full Backup (.json)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Downloads a single file containing your class info, entire student roster, and all saved attendance history.
+            </p>
+            <button
+              id="exportJsonBtn"
+              type="button"
+              class="w-full px-4 py-2.5 text-sm font-bold text-slate-950 bg-cyan-400 hover:bg-cyan-300 rounded-xl transition active:scale-95"
+            >
+              Download Backup (.json)
+            </button>
+          </div>
+
+          <!-- Import JSON -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+            <h3 class="text-sm font-bold">Import Backup (.json)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Restore your roster and attendance history from a previously downloaded backup file.
+            </p>
+            <label class="w-full inline-flex items-center justify-center px-4 py-2.5 text-sm font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-xl cursor-pointer transition active:scale-95">
+              <span>Choose Backup File (.json)</span>
+              <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MOBILE BOTTOM TAB NAVIGATION                                          -->
+  <!-- ===================================================================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-2" aria-label="Mobile Navigation">
+    <div class="grid grid-cols-4 gap-1">
+      <button data-tab="attendance" class="mobile-nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
+        Attendance
+      </button>
+      <button data-tab="roster" class="mobile-nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+        Roster
+      </button>
+      <button data-tab="reports" class="mobile-nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+        Reports
+      </button>
+      <button data-tab="backup" class="mobile-nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+        Backup
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- EDIT STUDENT MODAL                                                    -->
+  <!-- ===================================================================== -->
+  <div id="editStudentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold">Edit Student</h3>
+        <button id="closeEditModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <form id="editStudentForm" class="p-5 space-y-3">
+        <input type="hidden" id="editStudentId" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Roll Number</label>
+          <input id="editRollInput" type="number" min="1" required class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Student Name</label>
+          <input id="editNameInput" type="text" required class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Parent Phone</label>
+          <input id="editPhoneInput" type="tel" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Notes</label>
+          <input id="editNotesInput" type="text" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button id="cancelEditModalBtn" type="button" class="px-4 py-2 text-sm font-semibold rounded-xl bg-slate-200 dark:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-sm font-bold text-slate-950 bg-cyan-400 hover:bg-cyan-300 rounded-xl">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- BULK PASTE ROSTER MODAL                                               -->
+  <!-- ===================================================================== -->
+  <div id="bulkPasteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">Bulk Paste Roster</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Paste one student name per line. Roll numbers are assigned automatically.</p>
+        </div>
+        <button id="closeBulkModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <textarea
+          id="bulkPasteTextarea"
+          rows="7"
+          placeholder="Aarav Deshmukh&#10;Ananya Kulkarni&#10;Rohan Patil..."
+          class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+        ></textarea>
+        <div class="flex flex-wrap justify-end gap-2">
+          <button id="bulkAppendBtn" type="button" class="px-4 py-2 text-sm font-bold text-cyan-700 dark:text-cyan-300 bg-cyan-100 dark:bg-cyan-500/15 hover:bg-cyan-200 dark:hover:bg-cyan-500/25 rounded-xl">
+            Append to Roster
+          </button>
+          <button id="bulkReplaceBtn" type="button" class="px-4 py-2 text-sm font-bold text-white bg-rose-600 hover:bg-rose-500 rounded-xl">
+            Replace Entire Roster
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CONFIRMATION MODAL (No window.confirm)                                -->
+  <!-- ===================================================================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-sm p-5 space-y-4">
+      <h3 id="confirmTitle" class="text-base font-bold">Confirm Action</h3>
+      <p id="confirmMessage" class="text-sm text-slate-600 dark:text-slate-300">Are you sure?</p>
+      <div class="flex justify-end gap-2">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2 text-sm font-semibold rounded-xl bg-slate-200 dark:bg-slate-800">Cancel</button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2 text-sm font-bold text-white bg-rose-600 hover:bg-rose-500 rounded-xl">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION                                                    -->
+  <!-- ===================================================================== -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-3 transition-all duration-200">
+    <div class="bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-sm font-bold px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-cyan-400 dark:bg-cyan-600"></span>
+      <span id="toastText">Saved!</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC & FIREBASE CLOUD SYNC                               -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // -----------------------------------------------------------------------
+    // 1. Default Sample Roster (Only seeded on first launch)
+    // -----------------------------------------------------------------------
+    const SAMPLE_STUDENTS = [
+      { id: 's1', roll: 1, name: 'Aarav Deshmukh', phone: '', notes: '' },
+      { id: 's2', roll: 2, name: 'Ananya Kulkarni', phone: '', notes: '' },
+      { id: 's3', roll: 3, name: 'Rohan Patil', phone: '', notes: '' },
+      { id: 's4', roll: 4, name: 'Priya Joshi', phone: '', notes: '' },
+      { id: 's5', roll: 5, name: 'Siddharth Shinde', phone: '', notes: '' },
+      { id: 's6', roll: 6, name: 'Sneha Gokhale', phone: '', notes: '' },
+      { id: 's7', roll: 7, name: 'Omkar Pawar', phone: '', notes: '' },
+      { id: 's8', roll: 8, name: 'Tanvi Sawant', phone: '', notes: '' },
+      { id: 's9', roll: 9, name: 'Aditya More', phone: '', notes: '' },
+      { id: 's10', roll: 10, name: 'Meera Chavan', phone: '', notes: '' },
+    ];
+
+    // -----------------------------------------------------------------------
+    // 2. Application State
+    // -----------------------------------------------------------------------
+    const state = {
+      activeTab: 'attendance',
+      settings: {
+        className: 'Class 11th Science',
+        teacherName: 'Class Teacher',
+        theme: 'dark',
+        closingNote: '',
+        seeded: false,
+      },
+      students: [],
+      attendanceRecords: {}, // Map of YYYY-MM-DD -> { date, absentIds: [], ... }
+      selectedDate: getTodayStr(),
+      currentAbsentIds: new Set(),
+      attendanceSearch: '',
+      rosterSearch: '',
+      reportMonth: getTodayStr().slice(0, 7), // YYYY-MM
+    };
+
+    // Firebase handles
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    let settingsLoaded = false;
+    let studentsLoaded = false;
+    let confirmCallback = null;
+    let toastTimer = null;
+
+    // -----------------------------------------------------------------------
+    // 3. Helper Functions
+    // -----------------------------------------------------------------------
+    function getTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatRoll(roll) {
+      return String(roll).padStart(2, '0');
+    }
+
+    function formatDateReadable(dateStr) {
+      if (!dateStr) return 'Today';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString('en-IN', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      });
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str ?? '';
+      return div.innerHTML;
+    }
+
+    function getNextRoll() {
+      if (state.students.length === 0) return 1;
+      return Math.max(...state.students.map((s) => Number(s.roll) || 0)) + 1;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('opacity-0', '-translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-3');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function setSyncStatus(mode, label) {
+      const dot = document.getElementById('syncDot');
+      const text = document.getElementById('syncText');
+      dot.className = 'w-2 h-2 rounded-full';
+      if (mode === 'synced') {
+        dot.classList.add('bg-emerald-400');
+      } else if (mode === 'saving') {
+        dot.classList.add('bg-amber-400', 'animate-pulse');
+      } else {
+        dot.classList.add('bg-rose-400');
+      }
+      text.textContent = label;
+    }
+
+    function openConfirm(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirm() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. Firebase Initialization & Strict Path Helpers
+    // -----------------------------------------------------------------------
+    function userDocRef(colName, docId) {
+      return doc(db, 'artifacts', appId, 'users', currentUser.uid, colName, docId);
+    }
+
+    function userColRef(colName) {
+      return collection(db, 'artifacts', appId, 'users', currentUser.uid, colName);
+    }
+
+    async function initFirebase() {
+      if (typeof __firebase_config === 'undefined') {
+        // Fallback if run outside cloud environment
+        state.students = [...SAMPLE_STUDENTS];
+        setSyncStatus('offline', 'Local Session');
+        renderAll();
+        return;
+      }
+
+      try {
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // RULE 3: Auth before any Firestore query
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        if (!currentUser) return;
+        setSyncStatus('synced', 'Cloud Synced');
+
+        // Listen to settings
+        onSnapshot(
+          userDocRef('settings', 'main'),
+          (snap) => {
+            if (snap.exists()) {
+              state.settings = { ...state.settings, ...snap.data() };
+            }
+            settingsLoaded = true;
+            applyTheme(state.settings.theme);
+            syncSettingsInputs();
+            maybeSeedFirstLaunch();
+            renderAll();
+          },
+          (err) => {
+            console.error('Settings listener error:', err);
+            setSyncStatus('offline', 'Sync Error');
+          }
+        );
+
+        // Listen to students collection
+        onSnapshot(
+          userColRef('students'),
+          (snap) => {
+            const list = [];
+            snap.forEach((d) => list.push(d.data()));
+            list.sort((a, b) => Number(a.roll) - Number(b.roll));
+            state.students = list;
+            studentsLoaded = true;
+            maybeSeedFirstLaunch();
+            renderAll();
+          },
+          (err) => {
+            console.error('Students listener error:', err);
+            setSyncStatus('offline', 'Sync Error');
+          }
+        );
+
+        // Listen to attendance records collection
+        onSnapshot(
+          userColRef('attendance'),
+          (snap) => {
+            const records = {};
+            snap.forEach((d) => {
+              records[d.id] = d.data();
+            });
+            state.attendanceRecords = records;
+            loadDateIntoAttendance(state.selectedDate);
+            renderAll();
+          },
+          (err) => {
+            console.error('Attendance listener error:', err);
+            setSyncStatus('offline', 'Sync Error');
+          }
+        );
+      } catch (err) {
+        console.error('Firebase init failed:', err);
+        state.students = [...SAMPLE_STUDENTS];
+        setSyncStatus('offline', 'Offline Mode');
+        renderAll();
+      }
+    }
+
+    async function maybeSeedFirstLaunch() {
+      if (!currentUser || !settingsLoaded || !studentsLoaded) return;
+      if (!state.settings.seeded && state.students.length === 0) {
+        state.settings.seeded = true;
+        await persistSettings();
+        for (const student of SAMPLE_STUDENTS) {
+          await persistStudent(student);
+        }
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. Cloud Persistence Operations
+    // -----------------------------------------------------------------------
+    async function persistSettings() {
+      if (!currentUser || !db) return;
+      try {
+        setSyncStatus('saving', 'Saving...');
+        await setDoc(userDocRef('settings', 'main'), state.settings);
+        setSyncStatus('synced', 'Cloud Synced');
+      } catch (err) {
+        console.error(err);
+        setSyncStatus('offline', 'Save Failed');
+      }
+    }
+
+    async function persistStudent(student) {
+      if (!currentUser || !db) return;
+      try {
+        setSyncStatus('saving', 'Saving...');
+        await setDoc(userDocRef('students', student.id), student);
+        setSyncStatus('synced', 'Cloud Synced');
+      } catch (err) {
+        console.error(err);
+        setSyncStatus('offline', 'Save Failed');
+      }
+    }
+
+    async function removeStudentFromCloud(studentId) {
+      if (!currentUser || !db) return;
+      try {
+        setSyncStatus('saving', 'Saving...');
+        await deleteDoc(userDocRef('students', studentId));
+        setSyncStatus('synced', 'Cloud Synced');
+      } catch (err) {
+        console.error(err);
+        setSyncStatus('offline', 'Delete Failed');
+      }
+    }
+
+    async function persistAttendanceRecord(dateStr, record) {
+      state.attendanceRecords[dateStr] = record;
+      if (!currentUser || !db) return;
+      try {
+        setSyncStatus('saving', 'Saving...');
+        await setDoc(userDocRef('attendance', dateStr), record);
+        setSyncStatus('synced', 'Cloud Synced');
+      } catch (err) {
+        console.error(err);
+        setSyncStatus('offline', 'Save Failed');
+      }
+    }
+
+    async function removeAttendanceRecord(dateStr) {
+      delete state.attendanceRecords[dateStr];
+      if (!currentUser || !db) return;
+      try {
+        setSyncStatus('saving', 'Saving...');
+        await deleteDoc(userDocRef('attendance', dateStr));
+        setSyncStatus('synced', 'Cloud Synced');
+      } catch (err) {
+        console.error(err);
+        setSyncStatus('offline', 'Delete Failed');
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. Theme & Navigation
+    // -----------------------------------------------------------------------
+    function applyTheme(theme) {
+      const html = document.documentElement;
+      const sunIcon = document.getElementById('sunIcon');
+      const moonIcon = document.getElementById('moonIcon');
+      if (theme === 'light') {
+        html.classList.remove('dark');
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+      } else {
+        html.classList.add('dark');
+        sunIcon.classList.remove('hidden');
+        moonIcon.classList.add('hidden');
+      }
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+      });
+
+      // Desktop tabs
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = `nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 ${
+          active
+            ? 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30'
+            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+        }`;
+      });
+
+      // Mobile tabs
+      document.querySelectorAll('.mobile-nav-tab').forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = `mobile-nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition ${
+          active
+            ? 'text-cyan-600 dark:text-cyan-400 bg-cyan-500/10'
+            : 'text-slate-500 dark:text-slate-400'
+        }`;
+      });
+
+      renderAll();
+    }
+
+    function syncSettingsInputs() {
+      document.getElementById('headerClassName').textContent = state.settings.className || 'Class 11th Science';
+      document.getElementById('headerTeacherName').textContent = state.settings.teacherName
+        ? `Class Teacher: ${state.settings.teacherName}`
+        : 'Class Teacher Dashboard';
+      document.getElementById('classNameSetting').value = state.settings.className || '';
+      document.getElementById('teacherNameSetting').value = state.settings.teacherName || '';
+      document.getElementById('optClosingNote').value = state.settings.closingNote || '';
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. Attendance Date Loading & Rendering
+    // -----------------------------------------------------------------------
+    function loadDateIntoAttendance(dateStr) {
+      state.selectedDate = dateStr;
+      document.getElementById('attendanceDate').value = dateStr;
+      const saved = state.attendanceRecords[dateStr];
+      const badge = document.getElementById('dateSavedBadge');
+      if (saved) {
+        state.currentAbsentIds = new Set(saved.absentIds || []);
+        badge.classList.remove('hidden');
+      } else {
+        state.currentAbsentIds = new Set();
+        badge.classList.add('hidden');
+      }
+    }
+
+    function renderAll() {
+      syncSettingsInputs();
+      renderAttendanceTab();
+      renderRosterTab();
+      renderReportsTab();
+    }
+
+    function renderAttendanceTab() {
+      const validIds = new Set(state.students.map((s) => s.id));
+      state.currentAbsentIds.forEach((id) => {
+        if (!validIds.has(id)) state.currentAbsentIds.delete(id);
+      });
+
+      const total = state.students.length;
+      const absent = state.currentAbsentIds.size;
+      const present = total - absent;
+      const pct = total > 0 ? Math.round((present / total) * 100) : 0;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statPresent').textContent = present;
+      document.getElementById('statAbsent').textContent = absent;
+      document.getElementById('statPercent').textContent = `${pct}%`;
+
+      // Filter grid
+      const q = state.attendanceSearch.trim().toLowerCase();
+      const filtered = state.students.filter((s) => {
+        if (!q) return true;
+        return (
+          s.name.toLowerCase().includes(q) ||
+          String(s.roll).includes(q) ||
+          formatRoll(s.roll).includes(q)
+        );
+      });
+
+      const grid = document.getElementById('attendanceGrid');
+      const empty = document.getElementById('attendanceEmptyState');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        grid.innerHTML = filtered
+          .map((s) => {
+            const isAbsent = state.currentAbsentIds.has(s.id);
+            const cardStyle = isAbsent
+              ? 'bg-rose-50 dark:bg-rose-500/15 border-rose-400 dark:border-rose-500/60 ring-1 ring-rose-400/50'
+              : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700/80 hover:border-cyan-400 dark:hover:border-cyan-500/60';
+            const rollStyle = isAbsent
+              ? 'bg-rose-600 text-white'
+              : 'bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200';
+            const pill = isAbsent
+              ? '<span class="px-2.5 py-1 text-xs font-bold rounded-lg bg-rose-600 text-white">Absent</span>'
+              : '<span class="px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">Present</span>';
+
+            return `
+              <button
+                type="button"
+                data-toggle-id="${escapeHtml(s.id)}"
+                class="att-card w-full text-left p-3 rounded-xl border transition active:scale-[0.98] flex items-center justify-between gap-3 ${cardStyle}"
+              >
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-9 h-9 rounded-lg flex items-center justify-center text-sm font-extrabold shrink-0 ${rollStyle}">
+                    ${formatRoll(s.roll)}
+                  </span>
+                  <span class="font-semibold text-sm truncate ${isAbsent ? 'text-rose-700 dark:text-rose-200' : ''}">
+                    ${escapeHtml(s.name)}
+                  </span>
+                </div>
+                <div class="shrink-0">${pill}</div>
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      renderWhatsAppPreview();
+    }
+
+    function generateWhatsAppText() {
+      const title = state.settings.className || 'Class 11th Science';
+      const dateText = formatDateReadable(state.selectedDate);
+      const total = state.students.length;
+      const absentList = state.students.filter((s) => state.currentAbsentIds.has(s.id));
+      const absentCount = absentList.length;
+      const presentCount = total - absentCount;
+
+      const showRolls = document.getElementById('optShowRolls').checked;
+      const showSummary = document.getElementById('optShowSummary').checked;
+      const closingNote = document.getElementById('optClosingNote').value.trim();
+
+      const lines = [];
+      lines.push(`*${title} — Absentee List*`);
+      lines.push(`📅 Date: ${dateText}`);
+      if (showSummary) {
+        lines.push(`📊 Present: ${presentCount}/${total} | Absent: ${absentCount}`);
+      }
+      lines.push('');
+
+      if (absentCount === 0) {
+        lines.push('🎉 100% Attendance! All students are present today.');
+      } else {
+        lines.push('*Absent Students:*');
+        absentList.forEach((s) => {
+          lines.push(showRolls ? `• Roll ${formatRoll(s.roll)} - ${s.name}` : `• ${s.name}`);
+        });
+      }
+
+      if (closingNote) {
+        lines.push('');
+        lines.push(closingNote);
+      }
+
+      return lines.join('\n');
+    }
+
+    function renderWhatsAppPreview() {
+      const text = generateWhatsAppText();
+      document.getElementById('whatsappPreview').textContent = text;
+      document.getElementById('openWhatsappLink').href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. Roster Tab Rendering
+    // -----------------------------------------------------------------------
+    function renderRosterTab() {
+      document.getElementById('rosterCountBadge').textContent = state.students.length;
+      const addRoll = document.getElementById('addRollInput');
+      if (!addRoll.value) addRoll.value = getNextRoll();
+
+      const q = state.rosterSearch.trim().toLowerCase();
+      const filtered = state.students.filter((s) => {
+        if (!q) return true;
+        return (
+          s.name.toLowerCase().includes(q) ||
+          String(s.roll).includes(q) ||
+          (s.phone || '').toLowerCase().includes(q) ||
+          (s.notes || '').toLowerCase().includes(q)
+        );
+      });
+
+      const container = document.getElementById('rosterListContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = '<p class="py-8 text-center text-sm text-slate-500 dark:text-slate-400">No students found.</p>';
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map(
+          (s) => `
+          <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-start sm:items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-sm font-extrabold shrink-0">
+                ${formatRoll(s.roll)}
+              </span>
+              <div class="min-w-0">
+                <p class="font-bold text-sm truncate">${escapeHtml(s.name)}</p>
+                <div class="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400">
+                  ${s.phone ? `<span>📞 ${escapeHtml(s.phone)}</span>` : ''}
+                  ${s.notes ? `<span>📝 ${escapeHtml(s.notes)}</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+              <button
+                type="button"
+                data-edit-id="${escapeHtml(s.id)}"
+                class="edit-student-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/25 transition"
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                data-del-id="${escapeHtml(s.id)}"
+                class="del-student-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-rose-500/15 text-rose-700 dark:text-rose-400 hover:bg-rose-500/25 transition"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. History & Monthly Reports Rendering + CSV Export
+    // -----------------------------------------------------------------------
+    function getMonthRecords(monthPrefix) {
+      return Object.values(state.attendanceRecords)
+        .filter((rec) => rec.date && rec.date.startsWith(monthPrefix))
+        .sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function renderReportsTab() {
+      document.getElementById('reportMonthInput').value = state.reportMonth;
+      const monthRecs = getMonthRecords(state.reportMonth);
+      document.getElementById('monthLogsCount').textContent = monthRecs.length;
+
+      // Saved Daily Logs
+      const logsContainer = document.getElementById('dailyLogsContainer');
+      const logsEmpty = document.getElementById('dailyLogsEmpty');
+
+      if (monthRecs.length === 0) {
+        logsContainer.innerHTML = '';
+        logsEmpty.classList.remove('hidden');
+      } else {
+        logsEmpty.classList.add('hidden');
+        logsContainer.innerHTML = [...monthRecs]
+          .reverse()
+          .map((rec) => {
+            const absentCount = (rec.absentIds || []).length;
+            const total = rec.totalStudents || state.students.length;
+            const presentCount = Math.max(0, total - absentCount);
+            return `
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 flex flex-col justify-between gap-3">
+                <div>
+                  <p class="font-bold text-sm">${formatDateReadable(rec.date)}</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    <span class="text-emerald-600 dark:text-emerald-400 font-semibold">Present: ${presentCount}</span>
+                    &nbsp;•&nbsp;
+                    <span class="text-rose-600 dark:text-rose-400 font-semibold">Absent: ${absentCount}</span>
+                  </p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    data-view-date="${escapeHtml(rec.date)}"
+                    class="view-log-btn flex-1 px-3 py-1.5 text-xs font-bold rounded-lg bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/25 transition"
+                  >
+                    View / Edit
+                  </button>
+                  <button
+                    type="button"
+                    data-del-date="${escapeHtml(rec.date)}"
+                    class="del-log-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-rose-500/15 text-rose-700 dark:text-rose-400 hover:bg-rose-500/25 transition"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // Monthly Student Summary Table
+      const tbody = document.getElementById('monthlySummaryBody');
+      const workingDays = monthRecs.length;
+
+      if (state.students.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-500">No students in roster.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = state.students
+        .map((s) => {
+          let daysAbsent = 0;
+          monthRecs.forEach((rec) => {
+            if ((rec.absentIds || []).includes(s.id)) daysAbsent++;
+          });
+          const daysPresent = workingDays - daysAbsent;
+          const pct = workingDays > 0 ? Math.round((daysPresent / workingDays) * 100) : 100;
+          const isLow = workingDays > 0 && pct < 75;
+          const rowClass = isLow ? 'bg-rose-50/70 dark:bg-rose-500/10' : '';
+          const pctClass = isLow
+            ? 'text-rose-600 dark:text-rose-400 font-extrabold'
+            : 'text-emerald-600 dark:text-emerald-400 font-bold';
+
+          return `
+            <tr class="${rowClass}">
+              <td class="py-2.5 pr-3 font-bold">${formatRoll(s.roll)}</td>
+              <td class="py-2.5 px-3 font-semibold">${escapeHtml(s.name)}</td>
+              <td class="py-2.5 px-3 text-center">${workingDays}</td>
+              <td class="py-2.5 px-3 text-center text-emerald-600 dark:text-emerald-400 font-semibold">${daysPresent}</td>
+              <td class="py-2.5 px-3 text-center text-rose-600 dark:text-rose-400 font-semibold">${daysAbsent}</td>
+              <td class="py-2.5 pl-3 text-right ${pctClass}">${workingDays > 0 ? pct + '%' : '—'}</td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function exportMonthlyCsv() {
+      const monthRecs = getMonthRecords(state.reportMonth);
+      if (monthRecs.length === 0) {
+        showToast('No attendance records for this month');
+        return;
+      }
+
+      const headers = [
+        'Roll No',
+        'Student Name',
+        ...monthRecs.map((r) => r.date),
+        'Total Present',
+        'Total Absent',
+        'Attendance %',
+      ];
+
+      const rows = [headers];
+      const workingDays = monthRecs.length;
+
+      state.students.forEach((s) => {
+        let absent = 0;
+        const dayStatuses = monthRecs.map((rec) => {
+          const isAbs = (rec.absentIds || []).includes(s.id);
+          if (isAbs) absent++;
+          return isAbs ? 'A' : 'P';
+        });
+        const present = workingDays - absent;
+        const pct = Math.round((present / workingDays) * 100);
+        rows.push([
+          formatRoll(s.roll),
+          `"${(s.name || '').replace(/"/g, '""')}"`,
+          ...dayStatuses,
+          present,
+          absent,
+          `${pct}%`,
+        ]);
+      });
+
+      const csvContent = rows.map((r) => r.join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeClass = (state.settings.className || 'Class').replace(/[^a-z0-9]/gi, '_');
+      a.href = url;
+      a.download = `${safeClass}_Attendance_${state.reportMonth}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Monthly CSV downloaded!');
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. Event Listeners
+    // -----------------------------------------------------------------------
+    // Tab switching
+    document.querySelectorAll('[data-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Theme toggle
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(state.settings.theme);
+      persistSettings();
+    });
+
+    // Attendance Date change
+    document.getElementById('attendanceDate').addEventListener('change', (e) => {
+      loadDateIntoAttendance(e.target.value);
+      renderAttendanceTab();
+    });
+
+    // Save Attendance
+    document.getElementById('saveAttendanceBtn').addEventListener('click', async () => {
+      const absentArr = Array.from(state.currentAbsentIds);
+      const total = state.students.length;
+      const record = {
+        date: state.selectedDate,
+        absentIds: absentArr,
+        totalStudents: total,
+        presentCount: total - absentArr.length,
+        absentCount: absentArr.length,
+        updatedAt: new Date().toISOString(),
+      };
+      await persistAttendanceRecord(state.selectedDate, record);
+      document.getElementById('dateSavedBadge').classList.remove('hidden');
+      renderReportsTab();
+      showToast(`Attendance saved for ${formatDateReadable(state.selectedDate)}`);
+    });
+
+    // Tap Student Card
+    document.getElementById('attendanceGrid').addEventListener('click', (e) => {
+      const card = e.target.closest('.att-card');
+      if (!card) return;
+      const id = card.dataset.toggleId;
+      if (state.currentAbsentIds.has(id)) {
+        state.currentAbsentIds.delete(id);
+      } else {
+        state.currentAbsentIds.add(id);
+      }
+      renderAttendanceTab();
+    });
+
+    // Quick Roll Input
+    document.getElementById('quickRollForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('quickRollInput');
+      const nums = input.value
+        .split(/[\s,]+/)
+        .map((t) => parseInt(t, 10))
+        .filter((n) => !Number.isNaN(n));
+
+      if (nums.length === 0) {
+        showToast('Enter valid roll numbers (e.g. 3, 7, 14)');
+        return;
+      }
+
+      let toggled = 0;
+      nums.forEach((roll) => {
+        const s = state.students.find((st) => Number(st.roll) === roll);
+        if (s) {
+          if (state.currentAbsentIds.has(s.id)) {
+            state.currentAbsentIds.delete(s.id);
+          } else {
+            state.currentAbsentIds.add(s.id);
+          }
+          toggled++;
+        }
+      });
+
+      input.value = '';
+      renderAttendanceTab();
+      showToast(toggled > 0 ? `Updated ${toggled} student(s)` : 'No matching roll numbers');
+    });
+
+    // Search & Mark All Present
+    document.getElementById('attendanceSearchInput').addEventListener('input', (e) => {
+      state.attendanceSearch = e.target.value;
+      renderAttendanceTab();
+    });
+
+    document.getElementById('markAllPresentBtn').addEventListener('click', () => {
+      state.currentAbsentIds.clear();
+      renderAttendanceTab();
+      showToast('All students marked Present');
+    });
+
+    // WhatsApp Options & Copy (iFrame-safe execCommand)
+    document.getElementById('optShowRolls').addEventListener('change', renderWhatsAppPreview);
+    document.getElementById('optShowSummary').addEventListener('change', renderWhatsAppPreview);
+    document.getElementById('optClosingNote').addEventListener('input', (e) => {
+      state.settings.closingNote = e.target.value;
+      renderWhatsAppPreview();
+    });
+    document.getElementById('optClosingNote').addEventListener('blur', () => {
+      persistSettings();
+    });
+
+    document.getElementById('copyWhatsappBtn').addEventListener('click', () => {
+      const text = generateWhatsAppText();
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, 99999);
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Copied! Ready to paste in WhatsApp');
+      } catch (err) {
+        showToast('Copy failed. Please copy from preview.');
+      }
+    });
+
+    // Roster: Save Class Details
+    document.getElementById('saveClassInfoBtn').addEventListener('click', async () => {
+      state.settings.className = document.getElementById('classNameSetting').value.trim() || 'Class 11th Science';
+      state.settings.teacherName = document.getElementById('teacherNameSetting').value.trim();
+      await persistSettings();
+      renderAll();
+      showToast('Class details saved');
+    });
+
+    // Roster: Add Single Student
+    document.getElementById('addStudentForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const roll = parseInt(document.getElementById('addRollInput').value, 10);
+      const name = document.getElementById('addNameInput').value.trim();
+      const phone = document.getElementById('addPhoneInput').value.trim();
+      const notes = document.getElementById('addNotesInput').value.trim();
+      if (!name || Number.isNaN(roll)) return;
+
+      const student = {
+        id: 'stu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        roll,
+        name,
+        phone,
+        notes,
+      };
+
+      state.students.push(student);
+      state.students.sort((a, b) => Number(a.roll) - Number(b.roll));
+      await persistStudent(student);
+
+      document.getElementById('addNameInput').value = '';
+      document.getElementById('addPhoneInput').value = '';
+      document.getElementById('addNotesInput').value = '';
+      document.getElementById('addRollInput').value = getNextRoll();
+      renderAll();
+      showToast(`Added Roll ${formatRoll(roll)} - ${name}`);
+    });
+
+    // Roster: Search & Sort
+    document.getElementById('rosterSearchInput').addEventListener('input', (e) => {
+      state.rosterSearch = e.target.value;
+      renderRosterTab();
+    });
+
+    document.getElementById('sortRollBtn').addEventListener('click', () => {
+      state.students.sort((a, b) => Number(a.roll) - Number(b.roll));
+      renderAll();
+      showToast('Sorted by Roll Number');
+    });
+
+    // Roster: Edit & Delete Buttons
+    document.getElementById('rosterListContainer').addEventListener('click', (e) => {
+      const editBtn = e.target.closest('.edit-student-btn');
+      if (editBtn) {
+        const stu = state.students.find((s) => s.id === editBtn.dataset.editId);
+        if (!stu) return;
+        document.getElementById('editStudentId').value = stu.id;
+        document.getElementById('editRollInput').value = stu.roll;
+        document.getElementById('editNameInput').value = stu.name;
+        document.getElementById('editPhoneInput').value = stu.phone || '';
+        document.getElementById('editNotesInput').value = stu.notes || '';
+        const modal = document.getElementById('editStudentModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        return;
+      }
+
+      const delBtn = e.target.closest('.del-student-btn');
+      if (delBtn) {
+        const stu = state.students.find((s) => s.id === delBtn.dataset.delId);
+        if (!stu) return;
+        openConfirm('Delete Student', `Remove Roll ${formatRoll(stu.roll)} - ${stu.name} from roster?`, async () => {
+          state.students = state.students.filter((s) => s.id !== stu.id);
+          state.currentAbsentIds.delete(stu.id);
+          await removeStudentFromCloud(stu.id);
+          renderAll();
+          showToast('Student removed');
+        });
+      }
+    });
+
+    // Edit Student Modal Save/Close
+    function closeEditModal() {
+      const modal = document.getElementById('editStudentModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    document.getElementById('closeEditModalBtn').addEventListener('click', closeEditModal);
+    document.getElementById('cancelEditModalBtn').addEventListener('click', closeEditModal);
+
+    document.getElementById('editStudentForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editStudentId').value;
+      const updated = {
+        id,
+        roll: parseInt(document.getElementById('editRollInput').value, 10),
+        name: document.getElementById('editNameInput').value.trim(),
+        phone: document.getElementById('editPhoneInput').value.trim(),
+        notes: document.getElementById('editNotesInput').value.trim(),
+      };
+      const idx = state.students.findIndex((s) => s.id === id);
+      if (idx !== -1) state.students[idx] = updated;
+      state.students.sort((a, b) => Number(a.roll) - Number(b.roll));
+      await persistStudent(updated);
+      closeEditModal();
+      renderAll();
+      showToast('Student updated');
+    });
+
+    // Bulk Paste Modal
+    function openBulkModal() {
+      const modal = document.getElementById('bulkPasteModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeBulkModal() {
+      const modal = document.getElementById('bulkPasteModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    document.getElementById('openBulkModalBtn').addEventListener('click', openBulkModal);
+    document.getElementById('closeBulkModalBtn').addEventListener('click', closeBulkModal);
+
+    async function handleBulkPaste(replaceAll) {
+      const lines = document
+        .getElementById('bulkPasteTextarea')
+        .value.split('\n')
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      if (lines.length === 0) {
+        showToast('Paste at least one student name');
+        return;
+      }
+
+      if (replaceAll) {
+        const oldIds = state.students.map((s) => s.id);
+        state.students = [];
+        state.currentAbsentIds.clear();
+        for (const id of oldIds) {
+          await removeStudentFromCloud(id);
+        }
+      }
+
+      let nextRoll = getNextRoll();
+      for (const name of lines) {
+        const stu = {
+          id: 'stu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          roll: nextRoll++,
+          name,
+          phone: '',
+          notes: '',
+        };
+        state.students.push(stu);
+        await persistStudent(stu);
+      }
+
+      document.getElementById('bulkPasteTextarea').value = '';
+      closeBulkModal();
+      renderAll();
+      showToast(`${replaceAll ? 'Replaced with' : 'Added'} ${lines.length} students`);
+    }
+
+    document.getElementById('bulkAppendBtn').addEventListener('click', () => handleBulkPaste(false));
+    document.getElementById('bulkReplaceBtn').addEventListener('click', () => {
+      openConfirm('Replace Entire Roster', 'This will remove all current students and replace them with the pasted list.', () => {
+        handleBulkPaste(true);
+      });
+    });
+
+    // Reports: Month change, CSV Export, View/Delete Logs
+    document.getElementById('reportMonthInput').addEventListener('change', (e) => {
+      state.reportMonth = e.target.value;
+      renderReportsTab();
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', exportMonthlyCsv);
+
+    document.getElementById('dailyLogsContainer').addEventListener('click', (e) => {
+      const viewBtn = e.target.closest('.view-log-btn');
+      if (viewBtn) {
+        loadDateIntoAttendance(viewBtn.dataset.viewDate);
+        switchTab('attendance');
+        showToast(`Loaded ${formatDateReadable(viewBtn.dataset.viewDate)}`);
+        return;
+      }
+
+      const delBtn = e.target.closest('.del-log-btn');
+      if (delBtn) {
+        const dateStr = delBtn.dataset.delDate;
+        openConfirm('Delete Attendance Record', `Delete saved attendance for ${formatDateReadable(dateStr)}?`, async () => {
+          await removeAttendanceRecord(dateStr);
+          if (state.selectedDate === dateStr) loadDateIntoAttendance(dateStr);
+          renderAll();
+          showToast('Record deleted');
+        });
+      }
+    });
+
+    // Backup: Export & Import JSON
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        settings: state.settings,
+        students: state.students,
+        attendanceRecords: state.attendanceRecords,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Class_Attendance_Backup_${getTodayStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Full JSON backup downloaded!');
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (!Array.isArray(data.students)) {
+            showToast('Invalid backup file format');
+            return;
+          }
+
+          // Restore settings
+          if (data.settings) {
+            state.settings = { ...state.settings, ...data.settings, seeded: true };
+            applyTheme(state.settings.theme);
+            await persistSettings();
+          }
+
+          // Replace students
+          const oldIds = state.students.map((s) => s.id);
+          for (const id of oldIds) await removeStudentFromCloud(id);
+          state.students = data.students;
+          for (const stu of state.students) await persistStudent(stu);
+
+          // Restore attendance records
+          if (data.attendanceRecords && typeof data.attendanceRecords === 'object') {
+            for (const [dateKey, rec] of Object.entries(data.attendanceRecords)) {
+              await persistAttendanceRecord(dateKey, rec);
+            }
+          }
+
+          loadDateIntoAttendance(state.selectedDate);
+          renderAll();
+          showToast('Backup restored successfully!');
+        } catch (err) {
+          showToast('Failed to read backup file');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Confirm Modal buttons
+    document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      const cb = confirmCallback;
+      closeConfirm();
+      if (cb) cb();
+    });
+
+    // -----------------------------------------------------------------------
+    // 11. Boot Application
+    // -----------------------------------------------------------------------
+    loadDateIntoAttendance(state.selectedDate);
+    switchTab('attendance');
+    initFirebase();
+  </script>
+</body>
+</html>
