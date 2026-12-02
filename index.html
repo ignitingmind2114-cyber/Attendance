@@ -131,7 +131,6 @@
         <!-- Brand: Custom Logo + Institute & Class Name -->
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
-            <!-- Logo Container -->
             <div id="headerLogoWrap" class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white flex items-center justify-center shrink-0 shadow-md overflow-hidden border border-slate-200 dark:border-slate-700">
               <img id="headerLogoImg" alt="Institute Logo" class="hidden w-full h-full object-contain bg-white p-0.5" />
               <svg id="headerDefaultIcon" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -369,16 +368,16 @@
           </div>
         </div>
 
-        <!-- Right: 1-Tap Parent Alerts + Class Group WhatsApp Message -->
+        <!-- Right: True 1-Tap Auto-Send Parent Alerts + Class Group WhatsApp Message -->
         <aside class="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
 
-          <!-- UPGRADE 2: 1-TAP PARENT WHATSAPP ALERTS -->
+          <!-- PARENT ALERTS: TRUE 1-TAP AUTO-SEND (WHATSAPP CLOUD API + MULTI-SMS) -->
           <div id="parentAlertsCard" class="hidden bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-500/40 rounded-2xl shadow-sm overflow-hidden">
             <div class="bg-emerald-50 dark:bg-emerald-950/60 px-4 py-3 border-b border-emerald-200 dark:border-emerald-500/30 flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
                 <h2 class="text-sm font-extrabold text-emerald-900 dark:text-emerald-200">
-                  1-Tap Parent WhatsApp Alerts (<span id="parentAlertCount">0</span>)
+                  Parent Absent Alerts (<span id="parentAlertCount">0</span>)
                 </h2>
               </div>
               <!-- Language Preset Selector -->
@@ -389,30 +388,47 @@
               </div>
             </div>
 
-            <!-- Rapid-Fire "Send Next Pending" Queue Bar -->
-            <div id="rapidFireBar" class="px-4 py-3 bg-emerald-50/60 dark:bg-slate-950/70 border-b border-emerald-200/80 dark:border-slate-800 space-y-2">
+            <!-- True 1-Tap Auto-Send Command Bar -->
+            <div id="autoSendBar" class="px-4 py-3.5 bg-emerald-50/60 dark:bg-slate-950/70 border-b border-emerald-200/80 dark:border-slate-800 space-y-2.5">
               <div class="flex items-center justify-between gap-2 text-[11px]">
-                <span id="rapidFireProgressText" class="font-bold text-emerald-800 dark:text-emerald-300">0 pending</span>
+                <span id="autoSendProgressText" class="font-bold text-emerald-800 dark:text-emerald-300">Ready to notify parents</span>
                 <button
                   id="rapidFireScopeToggle"
                   type="button"
-                  title="Switch between alerting Both Parents (P1+P2) or Father (P1) Only"
-                  class="px-2 py-0.5 rounded-md font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 transition"
+                  title="Switch between Both Parents (P1+P2) or Father (P1) Only"
+                  class="px-2 py-0.5 rounded-md font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 transition shrink-0"
                 >
-                  Queue: Both (P1+P2)
+                  Target: Both (P1+P2)
                 </button>
               </div>
+
               <div class="w-full h-1.5 rounded-full bg-emerald-200/70 dark:bg-slate-800 overflow-hidden">
-                <div id="rapidFireProgressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                <div id="autoSendProgressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
               </div>
+
+              <!-- 1. TRUE 1-TAP AUTO-SEND VIA META WHATSAPP CLOUD API -->
               <button
-                id="sendNextPendingBtn"
+                id="autoSendWaApiBtn"
                 type="button"
-                class="w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-emerald-600 hover:bg-emerald-500 shadow-sm transition active:scale-[0.98] flex items-center justify-between gap-2"
+                class="w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-sm transition active:scale-[0.98] flex items-center justify-between gap-2"
               >
-                <span id="sendNextPendingLabel" class="truncate">Send Next Pending</span>
-                <span id="sendNextPendingBadge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-white/20 shrink-0">0 left</span>
+                <span id="autoSendWaApiLabel" class="truncate">🚀 Auto-Send WhatsApp to All Absent</span>
+                <span id="autoSendWaApiBadge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-white/20 shrink-0">0</span>
               </button>
+
+              <!-- 2. INSTANT ₹0 1-TAP MULTI-SMS ALL ABSENT PARENTS -->
+              <button
+                id="multiSmsAllBtn"
+                type="button"
+                class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-slate-950 bg-cyan-400 hover:bg-cyan-300 shadow-sm transition active:scale-[0.98] flex items-center justify-between gap-2"
+              >
+                <span id="multiSmsLabel" class="truncate">📩 1-Tap Multi-SMS All Absent (₹0)</span>
+                <span id="multiSmsBadge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-950/15 shrink-0">0 nums</span>
+              </button>
+
+              <p id="autoSendHint" class="text-[10px] text-slate-500 dark:text-slate-400 leading-snug">
+                <strong>Multi-SMS</strong> works immediately on your phone (1 tap opens SMS with all absent numbers). Connect <strong>Meta WhatsApp Cloud API</strong> in Settings for zero-tap background WhatsApp sending.
+              </p>
             </div>
 
             <div id="parentAlertsList" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-72 overflow-y-auto">
@@ -422,85 +438,22 @@
 
           <!-- Class Group WhatsApp Message Panel -->
           <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
-            <div class="bg-slate-50 dark:bg-slate-950 px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div class="bg-slate-50 dark:bg-slate-950 px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <svg class="w-5 h-5 text-emerald-500" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
                 </svg>
                 <h2 class="text-sm font-bold text-slate-900 dark:text-white">Class Group WhatsApp Message</h2>
               </div>
-              <button id="resetPreviewBtn" type="button" class="text-[11px] font-bold text-cyan-600 dark:text-cyan-400 hover:underline">
-                Auto-Sync
-              </button>
-            </div>
-
-            <!-- Options -->
-            <div class="px-4 py-3 bg-slate-50/70 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-800 space-y-2.5">
-              <div class="flex flex-wrap gap-x-4 gap-y-2">
-                <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none">
-                  <input id="optGreeting" type="checkbox" checked class="w-4 h-4 rounded text-cyan-500 focus:ring-cyan-500" />
-                  Respected Parents
-                </label>
-                <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none">
-                  <input id="optDate" type="checkbox" checked class="w-4 h-4 rounded text-cyan-500 focus:ring-cyan-500" />
-                  Date
-                </label>
-                <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none">
-                  <input id="optRolls" type="checkbox" checked class="w-4 h-4 rounded text-cyan-500 focus:ring-cyan-500" />
-                  Roll Numbers
-                </label>
-                <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none">
-                  <input id="optNames" type="checkbox" checked class="w-4 h-4 rounded text-cyan-500 focus:ring-cyan-500" />
-                  Student Names
-                </label>
-                <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none">
-                  <input id="optSummary" type="checkbox" checked class="w-4 h-4 rounded text-cyan-500 focus:ring-cyan-500" />
-                  Summary
-                </label>
-                <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none">
-                  <input id="optClosing" type="checkbox" checked class="w-4 h-4 rounded text-cyan-500 focus:ring-cyan-500" />
-                  Closing Note
-                </label>
-              </div>
-              <input
-                id="customFooterInput"
-                type="text"
-                placeholder="Closing note (e.g. Parents please note)"
-                class="w-full px-3 py-1.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-cyan-500"
-              />
-            </div>
-
-            <!-- Live Editable Preview -->
-            <div class="p-4 space-y-3">
-              <textarea
-                id="whatsappTextarea"
-                rows="9"
-                class="w-full p-3 text-sm text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500 font-sans leading-relaxed resize-y"
-              ></textarea>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <button
-                  id="copyWhatsappBtn"
-                  type="button"
-                  class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-bold text-slate-950 bg-cyan-400 hover:bg-cyan-300 rounded-xl transition active:scale-95"
-                >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                  </svg>
-                  <span>Copy for WhatsApp</span>
+              <div class="flex items-center gap-2">
+                <!-- Group Message Language Toggle -->
+                <div class="flex items-center bg-white dark:bg-slate-900 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-bold">
+                  <button type="button" data-group-lang="en" class="group-lang-btn px-2 py-0.5 rounded-md transition">EN</button>
+                  <button type="button" data-group-lang="mr" class="group-lang-btn px-2 py-0.5 rounded-md transition">मराठी</button>
+                </div>
+                <button id="resetPreviewBtn" type="button" class="text-[11px] font-bold text-cyan-600 dark:text-cyan-400 hover:underline">
+                  Auto-Sync
                 </button>
-                <a
-                  id="openWhatsappLink"
-                  href="#"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-xl transition active:scale-95"
-                >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-                  </svg>
-                  <span>Open in WhatsApp</span>
-                </a>
               </div>
             </div>
           </div>
@@ -654,7 +607,6 @@
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2.5">
-          <!-- UPGRADE 3: PRINTABLE MONTHLY REGISTER BUTTON -->
           <button
             id="openPrintModalBtn"
             type="button"
@@ -734,7 +686,7 @@
           </h2>
           <p class="text-xs text-slate-500 dark:text-slate-400">
             Upload your school, college, or academy logo (PNG, JPG, WEBP, SVG). It is automatically resized for fast offline storage and appears in the top header and Printable Monthly Register.
-            <span class="block mt-1 text-cyan-600 dark:text-cyan-400 font-semibold">GitHub Pages tip: Upload a file named <code>logo.png</code> next to <code>index.html</code> to auto-load it everywhere and set your phone Home Screen icon.</span>
+            <span class="block mt-1 text-cyan-600 dark:text-cyan-400 font-semibold">Tip: Keep a file named <code>logo.png</code> next to <code>index.html</code> to auto-load it everywhere and set your phone Home Screen icon.</span>
           </p>
           <div class="flex items-center gap-4">
             <div class="w-20 h-20 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 flex items-center justify-center overflow-hidden shrink-0">
@@ -797,6 +749,102 @@
               Placeholders: <code class="text-cyan-600 dark:text-cyan-400">{institute}</code>, <code class="text-cyan-600 dark:text-cyan-400">{class}</code>, <code class="text-cyan-600 dark:text-cyan-400">{student}</code>, <code class="text-cyan-600 dark:text-cyan-400">{roll}</code>, <code class="text-cyan-600 dark:text-cyan-400">{date}</code>, <code class="text-cyan-600 dark:text-cyan-400">{teacher}</code>
             </p>
           </div>
+        </div>
+
+        <!-- TRUE 1-TAP AUTO-SEND: META WHATSAPP CLOUD API -->
+        <div id="waCloudApiCard" class="lg:col-span-2 bg-white dark:bg-slate-900 border border-teal-300 dark:border-teal-500/40 rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="w-2 h-5 rounded-full bg-teal-500"></span>
+              True 1-Tap Auto-Send (Meta WhatsApp Cloud API)
+            </h2>
+            <span id="waApiStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+              Not Configured
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            Connect your official <strong>Meta WhatsApp Cloud API</strong> (from <code>developers.facebook.com</code>) to send individualized WhatsApp messages to <strong>every absent parent automatically in 1 tap</strong> without opening WhatsApp.
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label for="waPhoneNumberIdInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Phone Number ID</label>
+              <input
+                id="waPhoneNumberIdInput"
+                type="text"
+                placeholder="e.g. 105928374651234"
+                class="w-full px-3.5 py-2 text-xs sm:text-sm font-mono text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+            </div>
+            <div>
+              <label for="waAccessTokenInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">WhatsApp API Access Token</label>
+              <input
+                id="waAccessTokenInput"
+                type="password"
+                placeholder="EAAxxxxxx..."
+                class="w-full px-3.5 py-2 text-xs sm:text-sm font-mono text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+            </div>
+            <div>
+              <label for="waTemplateNameInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Approved Template Name</label>
+              <input
+                id="waTemplateNameInput"
+                type="text"
+                placeholder="student_absent_alert (or hello_world to test)"
+                class="w-full px-3.5 py-2 text-xs sm:text-sm font-mono text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="waTemplateLangInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Template Lang</label>
+                <input
+                  id="waTemplateLangInput"
+                  type="text"
+                  placeholder="en_US"
+                  class="w-full px-3 py-2 text-xs sm:text-sm font-mono text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
+                />
+              </div>
+              <div>
+                <label for="waSendModeSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Payload Mode</label>
+                <select
+                  id="waSendModeSelect"
+                  class="w-full px-2.5 py-2 text-xs font-bold text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
+                >
+                  <option value="template_params">Template (4 vars)</option>
+                  <option value="template_simple">Template (No vars)</option>
+                  <option value="text">Plain Text (24h window)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div class="flex items-center gap-2 flex-1 min-w-[220px]">
+              <input
+                id="waTestPhoneInput"
+                type="tel"
+                placeholder="Your phone no. to test (e.g. 9876543210)"
+                class="flex-1 px-3 py-2 text-xs text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+              <button
+                id="waTestSendBtn"
+                type="button"
+                class="px-3.5 py-2 text-xs font-extrabold text-white bg-teal-600 hover:bg-teal-500 rounded-xl transition active:scale-95 shrink-0"
+              >
+                Send Test WA
+              </button>
+            </div>
+          </div>
+
+          <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 p-3">
+            <summary class="text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+              Recommended Meta Utility Template format (for "Template (4 vars)" mode)
+            </summary>
+            <p class="mt-2 text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed font-mono">
+              Name: <strong>student_absent_alert</strong> (Category: Utility)<br/>
+              Body: Dear Parent, your ward <strong>{{1}}</strong> (Roll No. <strong>{{2}}</strong>) of <strong>{{3}}</strong> is ABSENT today (<strong>{{4}}</strong>). Please ensure regular attendance.
+            </p>
+          </details>
         </div>
 
         <!-- Full JSON Backup & Restore -->
@@ -991,7 +1039,6 @@
             ></textarea>
           </details>
         </div>
-        </div>
 
       </div>
     </section>
@@ -1016,11 +1063,10 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 1: PRINTABLE MONTHLY ATTENDANCE REGISTER (UPGRADE 3)              -->
+  <!-- MODAL 1: PRINTABLE MONTHLY ATTENDANCE REGISTER                          -->
   <!-- ======================================================================= -->
   <div id="printModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-2 sm:p-6">
     <div id="printModalBox" class="max-w-6xl mx-auto bg-white text-slate-900 rounded-2xl shadow-2xl overflow-hidden border border-slate-300">
-      <!-- Modal Top Controls (Hidden when printing) -->
       <div id="printModalChrome" class="no-print bg-slate-900 text-white px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-3">
           <h3 class="text-sm sm:text-base font-extrabold">Monthly Attendance Register Preview</h3>
@@ -1054,7 +1100,6 @@
         </div>
       </div>
 
-      <!-- Actual Printable Register Container -->
       <div id="printableRegister" class="p-4 sm:p-6 bg-white text-slate-900 overflow-x-auto">
         <!-- Injected dynamically via renderPrintRegister() -->
       </div>
@@ -1119,7 +1164,7 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 4: CONFIRMATION DIALOG (Replaces browser confirm())               -->
+  <!-- MODAL 4: CONFIRMATION DIALOG                                            -->
   <!-- ======================================================================= -->
   <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-5 space-y-4">
@@ -1181,16 +1226,22 @@
           logoDataUrl: '',
           theme: 'dark',
           countryCode: '91',
-          parentLang: 'en', // 'en' | 'mr' | 'custom'
+          parentLang: 'mr',
+          groupLang: 'mr',
           customParentTemplate: DEFAULT_CUSTOM_TEMPLATE,
           closingNote: 'Parents please note.',
           cloudUrl: '',
           cloudPin: '1234',
           cloudAutoSync: true,
           lastCloudSync: 0,
+          // Meta WhatsApp Cloud API settings
+          waPhoneNumberId: '',
+          waAccessToken: '',
+          waTemplateName: 'student_absent_alert',
+          waTemplateLang: 'en_US',
+          waSendMode: 'template_params', // 'template_params' | 'template_simple' | 'text'
         },
         students: [],
-        // logs keyed by YYYY-MM-DD: { date, absentIds: [], notified: { [studentId]: { primary: bool, secondary: bool } }, updatedAt }
         logs: {},
       };
 
@@ -1198,14 +1249,14 @@
       let currentTab = 'attendance';
       let selectedDate = getTodayStr();
       let currentAbsentIds = new Set();
-      let currentNotified = {}; // { [studentId]: { primary: bool, secondary: bool } }
+      let currentNotified = {};
       let searchQuery = '';
       let rosterSearchQuery = '';
       let editingStudentId = null;
       let isManualPreviewEdit = false;
-      let printMode = 'working'; // 'working' | 'full'
+      let printMode = 'working';
       let inlinePhoneStudentId = null;
-      let inlinePhoneType = 'primary'; // 'primary' | 'secondary'
+      let inlinePhoneType = 'primary';
       let pendingConfirmAction = null;
       let toastTimer = null;
       let repoLogoUrl = '';
@@ -1214,6 +1265,8 @@
       let cloudSyncTimer = null;
       let isCloudSyncing = false;
       let rapidFireScope = 'both'; // 'both' | 'primary'
+      let isAutoSendingWa = false;
+
       // =======================================================================
       // DOM References
       // =======================================================================
@@ -1249,13 +1302,16 @@
       const emptyGridState = document.getElementById('emptyGridState');
       const parentAlertsCard = document.getElementById('parentAlertsCard');
       const parentAlertCount = document.getElementById('parentAlertCount');
-      const rapidFireBar = document.getElementById('rapidFireBar');
-      const rapidFireProgressText = document.getElementById('rapidFireProgressText');
-      const rapidFireProgressBar = document.getElementById('rapidFireProgressBar');
+      const autoSendBar = document.getElementById('autoSendBar');
+      const autoSendProgressText = document.getElementById('autoSendProgressText');
+      const autoSendProgressBar = document.getElementById('autoSendProgressBar');
       const rapidFireScopeToggle = document.getElementById('rapidFireScopeToggle');
-      const sendNextPendingBtn = document.getElementById('sendNextPendingBtn');
-      const sendNextPendingLabel = document.getElementById('sendNextPendingLabel');
-      const sendNextPendingBadge = document.getElementById('sendNextPendingBadge');
+      const autoSendWaApiBtn = document.getElementById('autoSendWaApiBtn');
+      const autoSendWaApiLabel = document.getElementById('autoSendWaApiLabel');
+      const autoSendWaApiBadge = document.getElementById('autoSendWaApiBadge');
+      const multiSmsAllBtn = document.getElementById('multiSmsAllBtn');
+      const multiSmsLabel = document.getElementById('multiSmsLabel');
+      const multiSmsBadge = document.getElementById('multiSmsBadge');
       const parentAlertsList = document.getElementById('parentAlertsList');
       const optGreeting = document.getElementById('optGreeting');
       const optDate = document.getElementById('optDate');
@@ -1302,6 +1358,15 @@
       const settingsLogoEmpty = document.getElementById('settingsLogoEmpty');
       const defaultCountryCodeInput = document.getElementById('defaultCountryCodeInput');
       const customTemplateTextarea = document.getElementById('customTemplateTextarea');
+      const waCloudApiCard = document.getElementById('waCloudApiCard');
+      const waApiStatusBadge = document.getElementById('waApiStatusBadge');
+      const waPhoneNumberIdInput = document.getElementById('waPhoneNumberIdInput');
+      const waAccessTokenInput = document.getElementById('waAccessTokenInput');
+      const waTemplateNameInput = document.getElementById('waTemplateNameInput');
+      const waTemplateLangInput = document.getElementById('waTemplateLangInput');
+      const waSendModeSelect = document.getElementById('waSendModeSelect');
+      const waTestPhoneInput = document.getElementById('waTestPhoneInput');
+      const waTestSendBtn = document.getElementById('waTestSendBtn');
       const downloadBackupBtn = document.getElementById('downloadBackupBtn');
       const restoreBackupInput = document.getElementById('restoreBackupInput');
       const loadDemoBtn = document.getElementById('loadDemoBtn');
@@ -1398,7 +1463,6 @@
         return digits;
       }
 
-      // Backward-compatible student & log migrator
       function migrateStudent(s) {
         return {
           id: s.id || 's_' + Math.random().toString(36).slice(2, 8),
@@ -1440,7 +1504,7 @@
         toastTimer = setTimeout(() => {
           toast.classList.add('opacity-0', '-translate-y-3');
           toast.classList.remove('opacity-100', 'translate-y-0');
-        }, 2500);
+        }, 2800);
       }
 
       function copyTextSafe(text, msg = 'Copied for WhatsApp!') {
@@ -1507,7 +1571,6 @@
         } catch (err) {
           console.error('Load state error:', err);
         }
-        // First-time load: seed sample students
         state.students = JSON.parse(JSON.stringify(SAMPLE_STUDENTS));
         saveState(false);
       }
@@ -1527,6 +1590,209 @@
         } catch (err) {
           showToast('Storage full! Try removing large images or exporting backup.');
         }
+      }
+
+      // =======================================================================
+      // TRUE 1-TAP AUTO-SEND: META WHATSAPP CLOUD API & MULTI-SMS
+      // =======================================================================
+      function isWaApiConfigured() {
+        return Boolean((state.settings.waPhoneNumberId || '').trim() && (state.settings.waAccessToken || '').trim());
+      }
+
+      function updateWaApiStatusUI() {
+        if (!waApiStatusBadge) return;
+        if (isWaApiConfigured()) {
+          waApiStatusBadge.textContent = 'Configured ✓ (1-Tap Ready)';
+          waApiStatusBadge.className =
+            'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-teal-100 dark:bg-teal-500/20 text-teal-800 dark:text-teal-300 border border-teal-300 dark:border-teal-500/40';
+        } else {
+          waApiStatusBadge.textContent = 'Not Configured';
+          waApiStatusBadge.className =
+            'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
+        }
+      }
+
+      async function sendSingleWhatsAppApiMessage(cleanPhone, student) {
+        const phoneId = (state.settings.waPhoneNumberId || '').trim();
+        const token = (state.settings.waAccessToken || '').trim();
+        const mode = state.settings.waSendMode || 'template_params';
+        const templateName = (state.settings.waTemplateName || 'student_absent_alert').trim();
+        const templateLang = (state.settings.waTemplateLang || 'en_US').trim();
+
+        let payload;
+        if (mode === 'text') {
+          payload = {
+            messaging_product: 'whatsapp',
+            to: cleanPhone,
+            type: 'text',
+            text: { body: buildParentMessage(student) },
+          };
+        } else if (mode === 'template_simple') {
+          payload = {
+            messaging_product: 'whatsapp',
+            to: cleanPhone,
+            type: 'template',
+            template: {
+              name: templateName,
+              language: { code: templateLang },
+            },
+          };
+        } else {
+          payload = {
+            messaging_product: 'whatsapp',
+            to: cleanPhone,
+            type: 'template',
+            template: {
+              name: templateName,
+              language: { code: templateLang },
+              components: [
+                {
+                  type: 'body',
+                  parameters: [
+                    { type: 'text', text: student.name || 'Student' },
+                    { type: 'text', text: formatRoll(student.roll) },
+                    { type: 'text', text: state.settings.className || 'Class 11th Science' },
+                    { type: 'text', text: formatDateReadable(selectedDate) },
+                  ],
+                },
+              ],
+            },
+          };
+        }
+
+        const res = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(phoneId)}/messages`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          throw new Error(data.error?.message || `HTTP ${res.status}`);
+        }
+        return data;
+      }
+
+      async function runTrueOneTapWhatsAppAutoSend() {
+        if (isAutoSendingWa) return;
+        if (!isWaApiConfigured()) {
+          showToast('Enter your Meta WhatsApp Cloud API details in Settings first!');
+          switchTab('settings');
+          if (waCloudApiCard) waCloudApiCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        if (!navigator.onLine) {
+          showToast('Internet required for WhatsApp Cloud API. Use 1-Tap Multi-SMS offline!');
+          return;
+        }
+
+        const absentStudents = state.students
+          .filter((s) => currentAbsentIds.has(s.id))
+          .sort((a, b) => Number(a.roll) - Number(b.roll));
+        const { pending } = getParentQueueStats(absentStudents);
+
+        if (!pending.length) {
+          showToast('All absent parents with phone numbers are already notified!');
+          return;
+        }
+
+        isAutoSendingWa = true;
+        let successCount = 0;
+        let failCount = 0;
+        let lastError = '';
+
+        for (let i = 0; i < pending.length; i++) {
+          const item = pending[i];
+          const cleanPhone = cleanPhoneForWhatsApp(
+            item.parentType === 'secondary' ? item.student.secondaryPhone : item.student.primaryPhone
+          );
+          if (autoSendWaApiLabel) {
+            autoSendWaApiLabel.textContent = `Sending ${i + 1}/${pending.length}: ${item.student.name}...`;
+          }
+          try {
+            await sendSingleWhatsAppApiMessage(cleanPhone, item.student);
+            if (!currentNotified[item.student.id]) {
+              currentNotified[item.student.id] = { primary: false, secondary: false };
+            }
+            currentNotified[item.student.id][item.parentType] = true;
+            successCount++;
+          } catch (err) {
+            failCount++;
+            lastError = err.message;
+          }
+          renderAttendanceTab();
+        }
+
+        if (state.logs[selectedDate]) {
+          state.logs[selectedDate].notified = JSON.parse(JSON.stringify(currentNotified));
+          saveState(false);
+        }
+
+        isAutoSendingWa = false;
+        renderAttendanceTab();
+
+        if (failCount === 0) {
+          showToast(`✅ Auto-sent WhatsApp to all ${successCount} parent(s)!`);
+        } else {
+          showToast(`Sent ${successCount}, Failed ${failCount}: ${lastError}`);
+        }
+      }
+
+      function buildMultiSmsBody() {
+        const institute = state.settings.instituteName || 'Junior Science College';
+        const cls = state.settings.className || 'Class 11th Science';
+        const teacher = state.settings.teacherName || 'Class Teacher';
+        const date = formatDateReadable(selectedDate);
+
+        if (state.settings.parentLang === 'mr') {
+          return `नमस्कार पालक, आपला पाल्य (${cls}) आज दिनांक ${date} रोजी महाविद्यालयात गैरहजर (Absent) आहे. कृपया नियमित उपस्थितीची काळजी घ्यावी. - ${teacher}, ${institute}`;
+        }
+        return `Dear Parent, Your ward of ${cls} is ABSENT today (${date}). Please ensure regular attendance. - ${teacher}, ${institute}`;
+      }
+
+      function runOneTapMultiSms() {
+        const absentStudents = state.students
+          .filter((s) => currentAbsentIds.has(s.id))
+          .sort((a, b) => Number(a.roll) - Number(b.roll));
+        const { pending } = getParentQueueStats(absentStudents);
+
+        const uniquePhones = [];
+        const seen = new Set();
+        pending.forEach((item) => {
+          const raw = item.parentType === 'secondary' ? item.student.secondaryPhone : item.student.primaryPhone;
+          const clean = cleanPhoneForWhatsApp(raw);
+          if (clean && !seen.has(clean)) {
+            seen.add(clean);
+            uniquePhones.push('+' + clean);
+          }
+        });
+
+        if (!uniquePhones.length) {
+          showToast('No pending parent numbers found to SMS.');
+          return;
+        }
+
+        const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
+        const bodyParam = isIos ? '&body=' : '?body=';
+        const smsUrl = `sms:${uniquePhones.join(',')}${bodyParam}${encodeURIComponent(buildMultiSmsBody())}`;
+
+        // Mark all included parents as notified
+        pending.forEach((item) => {
+          if (!currentNotified[item.student.id]) {
+            currentNotified[item.student.id] = { primary: false, secondary: false };
+          }
+          currentNotified[item.student.id][item.parentType] = true;
+        });
+        if (state.logs[selectedDate]) {
+          state.logs[selectedDate].notified = JSON.parse(JSON.stringify(currentNotified));
+          saveState(false);
+        }
+        renderAttendanceTab();
+
+        window.location.href = smsUrl;
+        showToast(`Opened SMS app for ${uniquePhones.length} parent(s)!`);
       }
 
       // =======================================================================
@@ -1678,7 +1944,6 @@ function doPost(e) {
             if (!silent) showToast('Cloud database is empty. Tap "Push to Cloud" first!');
             return;
           }
-          // Preserve local connection settings so user stays linked
           const localUrl = state.settings.cloudUrl;
           const localPin = state.settings.cloudPin;
           const localAuto = state.settings.cloudAutoSync;
@@ -1726,7 +1991,7 @@ function doPost(e) {
       }
 
       // =======================================================================
-      // UPGRADE 1: Custom Logo Upload & Offscreen Canvas Compression
+      // Custom Logo Upload & Offscreen Canvas Compression
       // =======================================================================
       function handleLogoUpload(file) {
         if (!file) return;
@@ -1752,7 +2017,6 @@ function doPost(e) {
             const ctx = canvas.getContext('2d');
             ctx.clearRect(0, 0, w, h);
             ctx.drawImage(img, 0, 0, w, h);
-            // Keep transparency with PNG
             state.settings.logoDataUrl = canvas.toDataURL('image/png', 0.9);
             saveState();
             renderBranding();
@@ -1771,12 +2035,10 @@ function doPost(e) {
         showToast('Custom uploaded logo removed');
       }
 
-      // Returns manually uploaded logo first, or auto-detected ./logo.png from GitHub repo
       function getActiveLogoSrc() {
         return state.settings.logoDataUrl || repoLogoUrl || '';
       }
 
-      // Auto-detect ./logo.png hosted next to index.html (e.g. on GitHub Pages)
       function detectRepoLogo() {
         const probe = new Image();
         probe.onload = () => {
@@ -1817,7 +2079,6 @@ function doPost(e) {
           btn.classList.toggle('hidden', !hasUploadedLogo);
         });
 
-        // Keep browser favicon and Home Screen icon synced with active logo
         if (hasLogo) {
           const fav = document.getElementById('appFavicon');
           const apple = document.getElementById('appleTouchIcon');
@@ -1867,9 +2128,6 @@ function doPost(e) {
           .sort((a, b) => a.date.localeCompare(b.date));
       }
 
-      // =======================================================================
-      // UPGRADE: Consecutive Absence Streak Calculator (3+ Days Alert)
-      // =======================================================================
       function getConsecutiveAbsenceStreak(studentId, upToDate) {
         const dateSet = new Set(Object.keys(state.logs).filter((d) => d <= upToDate));
         dateSet.add(upToDate);
@@ -1881,18 +2139,12 @@ function doPost(e) {
             d === selectedDate
               ? currentAbsentIds.has(studentId)
               : Array.isArray(state.logs[d]?.absentIds) && state.logs[d].absentIds.includes(studentId);
-          if (isAbsent) {
-            streak++;
-          } else {
-            break;
-          }
+          if (isAbsent) streak++;
+          else break;
         }
         return streak;
       }
 
-      // =======================================================================
-      // UPGRADE: Monthly Defaulter (<75%) 1-Tap Parent Warning Helpers
-      // =======================================================================
       function buildDefaulterWarningMessage(student, presentCount, workingDays, pct, monthStr) {
         const institute = state.settings.instituteName || 'Junior Science College';
         const cls = state.settings.className || 'Class 11th Science';
@@ -1921,7 +2173,7 @@ function doPost(e) {
       }
 
       // =======================================================================
-      // UPGRADE: True Offline App Mode (PWA Manifest, Status & sw.js)
+      // True Offline App Mode (PWA Manifest, Status & sw.js)
       // =======================================================================
       function setupPwaManifest() {
         try {
@@ -1976,6 +2228,7 @@ function doPost(e) {
             updateOfflineStatusUI();
           });
       }
+
       const SW_FILE_CODE = `const CACHE_NAME = 'attendance-pwa-v1';
 const ASSETS = ['./', './index.html', './logo.png', 'https://cdn.tailwindcss.com'];
 
@@ -2021,7 +2274,7 @@ self.addEventListener('fetch', (event) => {
       }
 
       // =======================================================================
-      // UPGRADE 2: Dual-Parent 1-Tap WhatsApp Alert Helpers
+      // Parent WhatsApp Helpers
       // =======================================================================
       function buildParentMessage(student) {
         const institute = state.settings.instituteName || 'Junior Science College';
@@ -2088,8 +2341,7 @@ self.addEventListener('fetch', (event) => {
         renderAttendanceTab();
       }
 
-      // Builds the rapid-fire queue of absent parents with valid phone numbers
-      function getRapidFireQueueStats(absentStudents) {
+      function getParentQueueStats(absentStudents) {
         const pending = [];
         let total = 0;
         let sent = 0;
@@ -2098,19 +2350,13 @@ self.addEventListener('fetch', (event) => {
           const nState = currentNotified[s.id] || { primary: false, secondary: false };
           if (cleanPhoneForWhatsApp(s.primaryPhone)) {
             total++;
-            if (nState.primary) {
-              sent++;
-            } else {
-              pending.push({ student: s, parentType: 'primary', label: 'Father / P1' });
-            }
+            if (nState.primary) sent++;
+            else pending.push({ student: s, parentType: 'primary', label: 'Father / P1' });
           }
           if (rapidFireScope === 'both' && cleanPhoneForWhatsApp(s.secondaryPhone)) {
             total++;
-            if (nState.secondary) {
-              sent++;
-            } else {
-              pending.push({ student: s, parentType: 'secondary', label: 'Mother / P2' });
-            }
+            if (nState.secondary) sent++;
+            else pending.push({ student: s, parentType: 'secondary', label: 'Mother / P2' });
           }
         });
 
@@ -2125,8 +2371,50 @@ self.addEventListener('fetch', (event) => {
         const absent = absentStudents.length;
         const present = Math.max(0, total - absent);
         const classTitle = state.settings.className || 'Class 11th Science';
+        const isMarathi = state.settings.groupLang === 'mr';
 
         const lines = [];
+        if (isMarathi) {
+          lines.push(`*${classTitle} — दैनिक उपस्थिती अहवाल*`);
+          if (optDate.checked) lines.push(`दिनांक: ${formatDateReadable(selectedDate)}`);
+          if (optSummary.checked) lines.push(`एकूण: ${total} | हजर: ${present} | गैरहजर: ${absent}`);
+          lines.push('');
+
+          if (absent === 0) {
+            if (optGreeting.checked) lines.push('आदरणीय पालक,');
+            lines.push('✅ *१००% उपस्थिती! आज एकही विद्यार्थी गैरहजर नाही.*');
+          } else {
+            if (optGreeting.checked) {
+              lines.push('आदरणीय पालक,');
+              lines.push(`आज खालील विद्यार्थी *गैरहजर (Absent)* आहेत (${absent}):`);
+            } else {
+              lines.push(`*आजचे गैरहजर विद्यार्थी (${absent}):*`);
+            }
+            absentStudents.forEach((s) => {
+              const showRoll = optRolls.checked;
+              const showName = optNames.checked;
+              if (showRoll && showName) {
+                lines.push(`• हजेरी क्र. ${formatRoll(s.roll)} — *${s.name}*`);
+              } else if (showRoll) {
+                lines.push(`• हजेरी क्र. ${formatRoll(s.roll)}`);
+              } else {
+                lines.push(`• *${s.name}*`);
+              }
+            });
+          }
+
+          if (optClosing.checked) {
+            const rawClosing = (state.settings.closingNote || '').trim();
+            const marathiClosing =
+              !rawClosing || rawClosing === 'Parents please note.'
+                ? 'कृपया पालकांनी याची नोंद घ्यावी.'
+                : rawClosing;
+            lines.push('');
+            lines.push(`_${marathiClosing}_`);
+          }
+          return lines.join('\n');
+        }
+
         lines.push(`*${classTitle} — Attendance Report*`);
         if (optDate.checked) lines.push(`Date: ${formatDateReadable(selectedDate)}`);
         if (optSummary.checked) lines.push(`Total: ${total} | Present: ${present} | Absent: ${absent}`);
@@ -2185,7 +2473,6 @@ self.addEventListener('fetch', (event) => {
         statPercent.textContent = `${pct}%`;
         mobileAbsentCount.textContent = absentCount;
 
-        // Filter & render tappable student cards
         const q = searchQuery.trim().toLowerCase();
         const filtered = state.students.filter((s) => {
           if (!q) return true;
@@ -2253,7 +2540,7 @@ self.addEventListener('fetch', (event) => {
           })
           .join('');
 
-        // Render 1-Tap Parent WhatsApp Alerts Card
+        // Render Parent Alerts Card
         document.querySelectorAll('.parent-lang-btn').forEach((btn) => {
           const active = btn.dataset.lang === state.settings.parentLang;
           btn.className = active
@@ -2264,38 +2551,46 @@ self.addEventListener('fetch', (event) => {
         parentAlertsCard.classList.toggle('hidden', absentCount === 0);
         parentAlertCount.textContent = absentCount;
 
-        // Update Rapid-Fire "Send Next Pending" Queue Bar
-        if (rapidFireBar) {
-          const { pending, total: queueTotal, sent: queueSent } = getRapidFireQueueStats(absentStudents);
+        // Update True 1-Tap Auto-Send Command Bar
+        if (autoSendBar) {
+          const { pending, total: queueTotal, sent: queueSent } = getParentQueueStats(absentStudents);
           const remaining = pending.length;
           const pctDone = queueTotal > 0 ? Math.round((queueSent / queueTotal) * 100) : 0;
+          const apiReady = isWaApiConfigured();
 
           rapidFireScopeToggle.textContent =
-            rapidFireScope === 'both' ? 'Queue: Both (P1+P2)' : 'Queue: Father (P1) Only';
-          rapidFireProgressBar.style.width = `${pctDone}%`;
+            rapidFireScope === 'both' ? 'Target: Both (P1+P2)' : 'Target: Father (P1) Only';
+          autoSendProgressBar.style.width = `${pctDone}%`;
 
           if (queueTotal === 0) {
-            rapidFireProgressText.textContent = 'Add parent phone numbers below to use Rapid-Fire';
-            sendNextPendingLabel.textContent = 'No Parent Numbers Saved Yet';
-            sendNextPendingBadge.textContent = '0 left';
-            sendNextPendingBtn.disabled = true;
-            sendNextPendingBtn.className =
-              'w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-slate-500 dark:text-slate-400 bg-slate-200 dark:bg-slate-800 cursor-not-allowed flex items-center justify-between gap-2';
+            autoSendProgressText.textContent = 'Add parent phone numbers below to send alerts';
+            autoSendWaApiLabel.textContent = 'No Parent Numbers Saved Yet';
+            autoSendWaApiBadge.textContent = '0';
+            autoSendWaApiBtn.disabled = true;
+            multiSmsLabel.textContent = '📩 1-Tap Multi-SMS All Absent (₹0)';
+            multiSmsBadge.textContent = '0 nums';
+            multiSmsAllBtn.disabled = true;
           } else if (remaining === 0) {
-            rapidFireProgressText.textContent = `All done! Sent ${queueSent} of ${queueTotal}`;
-            sendNextPendingLabel.textContent = '✅ All Absent Parents Notified!';
-            sendNextPendingBadge.textContent = '0 left';
-            sendNextPendingBtn.disabled = true;
-            sendNextPendingBtn.className =
-              'w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-emerald-900 dark:text-emerald-200 bg-emerald-200/80 dark:bg-emerald-500/20 border border-emerald-300 dark:border-emerald-500/40 cursor-default flex items-center justify-between gap-2';
+            autoSendProgressText.textContent = `All done! Notified ${queueSent} of ${queueTotal}`;
+            autoSendWaApiLabel.textContent = '✅ All Absent Parents Notified!';
+            autoSendWaApiBadge.textContent = '0 left';
+            autoSendWaApiBtn.disabled = true;
+            multiSmsLabel.textContent = '✅ All Absent Parents Notified!';
+            multiSmsBadge.textContent = '0 left';
+            multiSmsAllBtn.disabled = true;
           } else {
-            const next = pending[0];
-            rapidFireProgressText.textContent = `Rapid-Fire Queue: ${queueSent} sent • ${remaining} pending`;
-            sendNextPendingLabel.textContent = `⚡ Send Next: Roll ${formatRoll(next.student.roll)} — ${next.student.name} (${next.label})`;
-            sendNextPendingBadge.textContent = `${remaining} left`;
-            sendNextPendingBtn.disabled = false;
-            sendNextPendingBtn.className =
-              'w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-emerald-600 hover:bg-emerald-500 shadow-sm transition active:scale-[0.98] flex items-center justify-between gap-2';
+            autoSendProgressText.textContent = `${queueSent} notified • ${remaining} pending`;
+            if (!isAutoSendingWa) {
+              autoSendWaApiLabel.textContent = apiReady
+                ? `🚀 Auto-Send WhatsApp to All (${remaining})`
+                : `🚀 Setup Auto-Send WhatsApp Cloud API`;
+            }
+            autoSendWaApiBadge.textContent = `${remaining} pending`;
+            autoSendWaApiBtn.disabled = isAutoSendingWa;
+
+            multiSmsLabel.textContent = `📩 1-Tap Multi-SMS All Absent (₹0)`;
+            multiSmsBadge.textContent = `${remaining} nums`;
+            multiSmsAllBtn.disabled = false;
           }
         }
 
@@ -2356,6 +2651,13 @@ self.addEventListener('fetch', (event) => {
           .join('');
 
         // Group WhatsApp Preview
+        document.querySelectorAll('.group-lang-btn').forEach((btn) => {
+          const active = btn.dataset.groupLang === (state.settings.groupLang || 'mr');
+          btn.className = active
+            ? 'group-lang-btn px-2 py-0.5 rounded-md transition bg-emerald-600 text-white'
+            : 'group-lang-btn px-2 py-0.5 rounded-md transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+        });
+
         if (!isManualPreviewEdit) {
           whatsappTextarea.value = buildGroupWhatsAppMessage();
         }
@@ -2532,6 +2834,23 @@ self.addEventListener('fetch', (event) => {
 
       function renderSettingsTab() {
         defaultCountryCodeInput.value = state.settings.countryCode || '91';
+        if (waPhoneNumberIdInput && waPhoneNumberIdInput.value !== (state.settings.waPhoneNumberId || '')) {
+          waPhoneNumberIdInput.value = state.settings.waPhoneNumberId || '';
+        }
+        if (waAccessTokenInput && waAccessTokenInput.value !== (state.settings.waAccessToken || '')) {
+          waAccessTokenInput.value = state.settings.waAccessToken || '';
+        }
+        if (waTemplateNameInput && waTemplateNameInput.value !== (state.settings.waTemplateName || 'student_absent_alert')) {
+          waTemplateNameInput.value = state.settings.waTemplateName || 'student_absent_alert';
+        }
+        if (waTemplateLangInput && waTemplateLangInput.value !== (state.settings.waTemplateLang || 'en_US')) {
+          waTemplateLangInput.value = state.settings.waTemplateLang || 'en_US';
+        }
+        if (waSendModeSelect) {
+          waSendModeSelect.value = state.settings.waSendMode || 'template_params';
+        }
+        updateWaApiStatusUI();
+
         if (cloudUrlInput && cloudUrlInput.value !== (state.settings.cloudUrl || '')) {
           cloudUrlInput.value = state.settings.cloudUrl || '';
         }
@@ -2562,7 +2881,7 @@ self.addEventListener('fetch', (event) => {
       }
 
       // =======================================================================
-      // UPGRADE 3: Printable Monthly Attendance Register
+      // Printable Monthly Attendance Register
       // =======================================================================
       function renderPrintRegister() {
         const monthStr = reportMonthInput.value || getTodayStr().slice(0, 7);
@@ -2733,7 +3052,6 @@ self.addEventListener('fetch', (event) => {
       themeToggleBtnDesktop.addEventListener('click', toggleTheme);
       navTabs.forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
 
-      // Logo Uploaders & Removers
       document.querySelectorAll('.logo-file-input').forEach((input) => {
         input.addEventListener('change', (e) => {
           handleLogoUpload(e.target.files?.[0]);
@@ -2744,7 +3062,6 @@ self.addEventListener('fetch', (event) => {
         btn.addEventListener('click', removeLogo);
       });
 
-      // Attendance Date & Save
       attendanceDate.addEventListener('change', (e) => {
         if (e.target.value) loadDateRecord(e.target.value, true);
       });
@@ -2767,7 +3084,6 @@ self.addEventListener('fetch', (event) => {
       saveAttendanceBtn.addEventListener('click', handleSaveAttendance);
       mobileSaveBtn.addEventListener('click', handleSaveAttendance);
 
-      // Quick Roll Input
       quickRollForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const rolls = quickRollInput.value
@@ -2809,7 +3125,6 @@ self.addEventListener('fetch', (event) => {
         showToast('All students marked Present');
       });
 
-      // Student Card Click (Toggle Absent or Quick Card WA Icon)
       studentGrid.addEventListener('click', (e) => {
         const waBtn = e.target.closest('[data-card-wa]');
         if (waBtn) {
@@ -2826,27 +3141,18 @@ self.addEventListener('fetch', (event) => {
         renderAttendanceTab();
       });
 
-      // Parent Alerts Panel Interactions
+      // True 1-Tap Auto-Send Bar Listeners
       if (rapidFireScopeToggle) {
         rapidFireScopeToggle.addEventListener('click', () => {
           rapidFireScope = rapidFireScope === 'both' ? 'primary' : 'both';
           renderAttendanceTab();
         });
       }
-
-      if (sendNextPendingBtn) {
-        sendNextPendingBtn.addEventListener('click', () => {
-          const absentStudents = state.students
-            .filter((s) => currentAbsentIds.has(s.id))
-            .sort((a, b) => Number(a.roll) - Number(b.roll));
-          const { pending } = getRapidFireQueueStats(absentStudents);
-          if (!pending.length) {
-            showToast('All absent parents with phone numbers have been notified!');
-            return;
-          }
-          const next = pending[0];
-          sendParentWhatsApp(next.student.id, next.parentType);
-        });
+      if (autoSendWaApiBtn) {
+        autoSendWaApiBtn.addEventListener('click', runTrueOneTapWhatsAppAutoSend);
+      }
+      if (multiSmsAllBtn) {
+        multiSmsAllBtn.addEventListener('click', runOneTapMultiSms);
       }
 
       document.querySelectorAll('.parent-lang-btn').forEach((btn) => {
@@ -2858,54 +3164,11 @@ self.addEventListener('fetch', (event) => {
         });
       });
 
-      parentAlertsList.addEventListener('click', (e) => {
-        const addPhoneBtn = e.target.closest('[data-add-phone]');
-        if (addPhoneBtn) {
-          const student = state.students.find((s) => s.id === addPhoneBtn.dataset.addPhone);
-          if (student) openInlinePhoneModal(student, addPhoneBtn.dataset.parentType || 'primary');
-          return;
-        }
-        const sendBtn = e.target.closest('[data-send-parent-wa]');
-        if (sendBtn) {
-          sendParentWhatsApp(sendBtn.dataset.sendParentWa, sendBtn.dataset.parentType || 'primary');
-          return;
-        }
-        const toggleBtn = e.target.closest('[data-toggle-notified]');
-        if (toggleBtn) {
-          const id = toggleBtn.dataset.toggleNotified;
-          const pType = toggleBtn.dataset.parentType || 'primary';
-          if (!currentNotified[id]) currentNotified[id] = { primary: false, secondary: false };
-          currentNotified[id][pType] = !currentNotified[id][pType];
-          if (state.logs[selectedDate]) {
-            state.logs[selectedDate].notified = JSON.parse(JSON.stringify(currentNotified));
-            saveState();
-          }
-          renderAttendanceTab();
-        }
-      });
-
-      // Inline Phone Modal
-      inlinePhoneForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const student = state.students.find((s) => s.id === inlinePhoneStudentId);
-        if (student) {
-          if (inlinePhoneType === 'secondary') {
-            student.secondaryPhone = inlinePhoneInput.value.trim();
-          } else {
-            student.primaryPhone = inlinePhoneInput.value.trim();
-          }
-          saveState();
-          renderAll();
-          showToast(`Saved ${inlinePhoneType === 'secondary' ? 'Mother' : 'Father'} phone for ${student.name}`);
-        }
-        inlinePhoneModal.classList.add('hidden');
-      });
-      cancelInlinePhoneBtn.addEventListener('click', () => inlinePhoneModal.classList.add('hidden'));
-
-      // Group WhatsApp Options & Copy
-      [optGreeting, optDate, optRolls, optNames, optSummary, optClosing].forEach((el) => {
-        el.addEventListener('change', () => {
+      document.querySelectorAll('.group-lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.settings.groupLang = btn.dataset.groupLang;
           isManualPreviewEdit = false;
+          saveState();
           renderAttendanceTab();
         });
       });
@@ -2943,7 +3206,6 @@ self.addEventListener('fetch', (event) => {
         });
       });
 
-      // Add Single Student
       addStudentForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const roll = parseInt(newRollInput.value, 10);
@@ -2980,7 +3242,6 @@ self.addEventListener('fetch', (event) => {
         showToast('Roster sorted by Roll No.');
       });
 
-      // Bulk Paste Modal
       openBulkModalBtn.addEventListener('click', () => bulkModal.classList.remove('hidden'));
       closeBulkModalBtn.addEventListener('click', () => bulkModal.classList.add('hidden'));
 
@@ -2996,7 +3257,6 @@ self.addEventListener('fetch', (event) => {
         }
         let nextRoll = getNextRoll();
         lines.forEach((line) => {
-          // Support: "Name, FatherPhone, MotherPhone" or "Roll, Name, FatherPhone, MotherPhone"
           const parts = line.split(',').map((p) => p.trim());
           let name = parts[0] || '';
           let primaryPhone = parts[1] || '';
@@ -3033,7 +3293,6 @@ self.addEventListener('fetch', (event) => {
         openConfirm('Replace Entire Roster?', 'This will replace all current students in the roster.', () => processBulkPaste(true));
       });
 
-      // Roster Inline Edit & Delete
       rosterListContainer.addEventListener('click', (e) => {
         const start = e.target.closest('[data-start-edit]');
         if (start) {
@@ -3168,6 +3427,52 @@ self.addEventListener('fetch', (event) => {
         saveState(false);
       });
 
+      // Meta WhatsApp Cloud API Settings Listeners
+      [
+        [waPhoneNumberIdInput, 'waPhoneNumberId'],
+        [waAccessTokenInput, 'waAccessToken'],
+        [waTemplateNameInput, 'waTemplateName'],
+        [waTemplateLangInput, 'waTemplateLang'],
+      ].forEach(([el, key]) => {
+        if (!el) return;
+        el.addEventListener('input', () => {
+          state.settings[key] = el.value.trim();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          updateWaApiStatusUI();
+          renderAttendanceTab();
+        });
+      });
+      if (waSendModeSelect) {
+        waSendModeSelect.addEventListener('change', () => {
+          state.settings.waSendMode = waSendModeSelect.value;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        });
+      }
+      if (waTestSendBtn) {
+        waTestSendBtn.addEventListener('click', async () => {
+          if (!isWaApiConfigured()) {
+            showToast('Enter Phone Number ID and Access Token first.');
+            return;
+          }
+          const testPhone = cleanPhoneForWhatsApp(waTestPhoneInput.value);
+          if (!testPhone) {
+            showToast('Enter a valid phone number to test.');
+            return;
+          }
+          waTestSendBtn.disabled = true;
+          waTestSendBtn.textContent = 'Sending...';
+          try {
+            await sendSingleWhatsAppApiMessage(testPhone, { roll: 1, name: 'Test Student' });
+            showToast('✅ Test WhatsApp sent successfully!');
+          } catch (err) {
+            showToast(`API Error: ${err.message}`);
+          } finally {
+            waTestSendBtn.disabled = false;
+            waTestSendBtn.textContent = 'Send Test WA';
+          }
+        });
+      }
+
       downloadBackupBtn.addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -3247,7 +3552,6 @@ self.addEventListener('fetch', (event) => {
         });
       });
 
-      // Confirm Modal Handlers
       confirmCancelBtn.addEventListener('click', () => {
         pendingConfirmAction = null;
         confirmModal.classList.add('hidden');
@@ -3259,7 +3563,6 @@ self.addEventListener('fetch', (event) => {
         if (typeof fn === 'function') fn();
       });
 
-      // PWA Offline & Install Event Listeners
       if (gasCodePreview) gasCodePreview.value = GAS_SCRIPT_CODE;
       if (copyGasBtn) {
         copyGasBtn.addEventListener('click', () => {
