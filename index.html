@@ -406,28 +406,28 @@
                 <div id="autoSendProgressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
               </div>
 
-              <!-- 1. TRUE 1-TAP AUTO-SEND VIA META WHATSAPP CLOUD API -->
-              <button
-                id="autoSendWaApiBtn"
-                type="button"
-                class="w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-sm transition active:scale-[0.98] flex items-center justify-between gap-2"
-              >
-                <span id="autoSendWaApiLabel" class="truncate">🚀 Auto-Send WhatsApp to All Absent</span>
-                <span id="autoSendWaApiBadge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-white/20 shrink-0">0</span>
-              </button>
-
-              <!-- 2. INSTANT ₹0 1-TAP MULTI-SMS ALL ABSENT PARENTS -->
+              <!-- 1. INSTANT ₹0 1-TAP MULTI-SMS ALL ABSENT PARENTS -->
               <button
                 id="multiSmsAllBtn"
                 type="button"
-                class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-slate-950 bg-cyan-400 hover:bg-cyan-300 shadow-sm transition active:scale-[0.98] flex items-center justify-between gap-2"
+                class="w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-slate-950 bg-cyan-400 hover:bg-cyan-300 shadow-sm transition active:scale-[0.98] flex items-center justify-between gap-2"
               >
                 <span id="multiSmsLabel" class="truncate">📩 1-Tap Multi-SMS All Absent (₹0)</span>
                 <span id="multiSmsBadge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-950/15 shrink-0">0 nums</span>
               </button>
 
+              <!-- 2. TRUE 1-TAP AUTO-SEND VIA META WHATSAPP CLOUD API -->
+              <button
+                id="autoSendWaApiBtn"
+                type="button"
+                class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-sm transition active:scale-[0.98] flex items-center justify-between gap-2"
+              >
+                <span id="autoSendWaApiLabel" class="truncate">🚀 Auto-Send WhatsApp to All Absent</span>
+                <span id="autoSendWaApiBadge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-white/20 shrink-0">0</span>
+              </button>
+
               <p id="autoSendHint" class="text-[10px] text-slate-500 dark:text-slate-400 leading-snug">
-                <strong>Multi-SMS</strong> works immediately on your phone (1 tap opens SMS with all absent numbers). Connect <strong>Meta WhatsApp Cloud API</strong> in Settings for zero-tap background WhatsApp sending.
+                <strong>1-Tap Multi-SMS</strong> opens your phone's Messages app with all absent parent numbers pre-filled (₹0). You can also tap individual <strong>SMS</strong> or <strong>WhatsApp</strong> buttons below.
               </p>
             </div>
 
@@ -2424,6 +2424,35 @@ self.addEventListener('fetch', (event) => {
         renderAttendanceTab();
       }
 
+      function sendParentSms(studentId, parentType = 'primary') {
+        const student = state.students.find((s) => s.id === studentId);
+        if (!student) return;
+
+        const rawPhone = parentType === 'secondary' ? student.secondaryPhone : student.primaryPhone;
+        const cleanPhone = cleanPhoneForWhatsApp(rawPhone);
+        if (!cleanPhone) {
+          openInlinePhoneModal(student, parentType);
+          return;
+        }
+
+        const plainMsg = buildParentMessage(student).replace(/\*/g, '');
+        const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
+        const bodyParam = isIos ? '&body=' : '?body=';
+        const smsUrl = `sms:+${cleanPhone}${bodyParam}${encodeURIComponent(plainMsg)}`;
+
+        if (!currentNotified[studentId]) {
+          currentNotified[studentId] = { primary: false, secondary: false };
+        }
+        currentNotified[studentId][parentType] = true;
+
+        if (state.logs[selectedDate]) {
+          state.logs[selectedDate].notified = JSON.parse(JSON.stringify(currentNotified));
+          saveState(false);
+        }
+        renderAttendanceTab();
+        window.location.href = smsUrl;
+      }
+
       function getParentQueueStats(absentStudents) {
         const pending = [];
         let total = 0;
@@ -2708,8 +2737,11 @@ self.addEventListener('fetch', (event) => {
                     }">
                       ${isNotified ? 'Notified ✓' : 'Pending'}
                     </button>
+                    <button type="button" data-send-parent-sms="${s.id}" data-parent-type="${type}" class="px-2.5 py-1 text-[11px] font-extrabold text-slate-950 bg-cyan-400 hover:bg-cyan-300 rounded-lg transition active:scale-95">
+                      SMS
+                    </button>
                     <button type="button" data-send-parent-wa="${s.id}" data-parent-type="${type}" class="px-2.5 py-1 text-[11px] font-extrabold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg transition active:scale-95">
-                      WhatsApp
+                      WA
                     </button>
                   </div>
                 </div>
@@ -3226,6 +3258,11 @@ self.addEventListener('fetch', (event) => {
 
       // Parent Alerts List Listeners
       parentAlertsList.addEventListener('click', (e) => {
+        const smsBtn = e.target.closest('[data-send-parent-sms]');
+        if (smsBtn) {
+          sendParentSms(smsBtn.dataset.sendParentSms, smsBtn.dataset.parentType || 'primary');
+          return;
+        }
         const sendBtn = e.target.closest('[data-send-parent-wa]');
         if (sendBtn) {
           sendParentWhatsApp(sendBtn.dataset.sendParentWa, sendBtn.dataset.parentType || 'primary');
