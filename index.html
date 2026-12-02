@@ -389,6 +389,32 @@
               </div>
             </div>
 
+            <!-- Rapid-Fire "Send Next Pending" Queue Bar -->
+            <div id="rapidFireBar" class="px-4 py-3 bg-emerald-50/60 dark:bg-slate-950/70 border-b border-emerald-200/80 dark:border-slate-800 space-y-2">
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span id="rapidFireProgressText" class="font-bold text-emerald-800 dark:text-emerald-300">0 pending</span>
+                <button
+                  id="rapidFireScopeToggle"
+                  type="button"
+                  title="Switch between alerting Both Parents (P1+P2) or Father (P1) Only"
+                  class="px-2 py-0.5 rounded-md font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 transition"
+                >
+                  Queue: Both (P1+P2)
+                </button>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-emerald-200/70 dark:bg-slate-800 overflow-hidden">
+                <div id="rapidFireProgressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <button
+                id="sendNextPendingBtn"
+                type="button"
+                class="w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-emerald-600 hover:bg-emerald-500 shadow-sm transition active:scale-[0.98] flex items-center justify-between gap-2"
+              >
+                <span id="sendNextPendingLabel" class="truncate">Send Next Pending</span>
+                <span id="sendNextPendingBadge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-white/20 shrink-0">0 left</span>
+              </button>
+            </div>
+
             <div id="parentAlertsList" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-72 overflow-y-auto">
               <!-- Absent student parent rows injected via JS -->
             </div>
@@ -1187,6 +1213,7 @@
       let swRegistered = false;
       let cloudSyncTimer = null;
       let isCloudSyncing = false;
+      let rapidFireScope = 'both'; // 'both' | 'primary'
       // =======================================================================
       // DOM References
       // =======================================================================
@@ -1222,6 +1249,13 @@
       const emptyGridState = document.getElementById('emptyGridState');
       const parentAlertsCard = document.getElementById('parentAlertsCard');
       const parentAlertCount = document.getElementById('parentAlertCount');
+      const rapidFireBar = document.getElementById('rapidFireBar');
+      const rapidFireProgressText = document.getElementById('rapidFireProgressText');
+      const rapidFireProgressBar = document.getElementById('rapidFireProgressBar');
+      const rapidFireScopeToggle = document.getElementById('rapidFireScopeToggle');
+      const sendNextPendingBtn = document.getElementById('sendNextPendingBtn');
+      const sendNextPendingLabel = document.getElementById('sendNextPendingLabel');
+      const sendNextPendingBadge = document.getElementById('sendNextPendingBadge');
       const parentAlertsList = document.getElementById('parentAlertsList');
       const optGreeting = document.getElementById('optGreeting');
       const optDate = document.getElementById('optDate');
@@ -2054,6 +2088,35 @@ self.addEventListener('fetch', (event) => {
         renderAttendanceTab();
       }
 
+      // Builds the rapid-fire queue of absent parents with valid phone numbers
+      function getRapidFireQueueStats(absentStudents) {
+        const pending = [];
+        let total = 0;
+        let sent = 0;
+
+        absentStudents.forEach((s) => {
+          const nState = currentNotified[s.id] || { primary: false, secondary: false };
+          if (cleanPhoneForWhatsApp(s.primaryPhone)) {
+            total++;
+            if (nState.primary) {
+              sent++;
+            } else {
+              pending.push({ student: s, parentType: 'primary', label: 'Father / P1' });
+            }
+          }
+          if (rapidFireScope === 'both' && cleanPhoneForWhatsApp(s.secondaryPhone)) {
+            total++;
+            if (nState.secondary) {
+              sent++;
+            } else {
+              pending.push({ student: s, parentType: 'secondary', label: 'Mother / P2' });
+            }
+          }
+        });
+
+        return { pending, total, sent };
+      }
+
       function buildGroupWhatsAppMessage() {
         const total = state.students.length;
         const absentStudents = state.students
@@ -2200,6 +2263,41 @@ self.addEventListener('fetch', (event) => {
 
         parentAlertsCard.classList.toggle('hidden', absentCount === 0);
         parentAlertCount.textContent = absentCount;
+
+        // Update Rapid-Fire "Send Next Pending" Queue Bar
+        if (rapidFireBar) {
+          const { pending, total: queueTotal, sent: queueSent } = getRapidFireQueueStats(absentStudents);
+          const remaining = pending.length;
+          const pctDone = queueTotal > 0 ? Math.round((queueSent / queueTotal) * 100) : 0;
+
+          rapidFireScopeToggle.textContent =
+            rapidFireScope === 'both' ? 'Queue: Both (P1+P2)' : 'Queue: Father (P1) Only';
+          rapidFireProgressBar.style.width = `${pctDone}%`;
+
+          if (queueTotal === 0) {
+            rapidFireProgressText.textContent = 'Add parent phone numbers below to use Rapid-Fire';
+            sendNextPendingLabel.textContent = 'No Parent Numbers Saved Yet';
+            sendNextPendingBadge.textContent = '0 left';
+            sendNextPendingBtn.disabled = true;
+            sendNextPendingBtn.className =
+              'w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-slate-500 dark:text-slate-400 bg-slate-200 dark:bg-slate-800 cursor-not-allowed flex items-center justify-between gap-2';
+          } else if (remaining === 0) {
+            rapidFireProgressText.textContent = `All done! Sent ${queueSent} of ${queueTotal}`;
+            sendNextPendingLabel.textContent = '✅ All Absent Parents Notified!';
+            sendNextPendingBadge.textContent = '0 left';
+            sendNextPendingBtn.disabled = true;
+            sendNextPendingBtn.className =
+              'w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-emerald-900 dark:text-emerald-200 bg-emerald-200/80 dark:bg-emerald-500/20 border border-emerald-300 dark:border-emerald-500/40 cursor-default flex items-center justify-between gap-2';
+          } else {
+            const next = pending[0];
+            rapidFireProgressText.textContent = `Rapid-Fire Queue: ${queueSent} sent • ${remaining} pending`;
+            sendNextPendingLabel.textContent = `⚡ Send Next: Roll ${formatRoll(next.student.roll)} — ${next.student.name} (${next.label})`;
+            sendNextPendingBadge.textContent = `${remaining} left`;
+            sendNextPendingBtn.disabled = false;
+            sendNextPendingBtn.className =
+              'w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-emerald-600 hover:bg-emerald-500 shadow-sm transition active:scale-[0.98] flex items-center justify-between gap-2';
+          }
+        }
 
         parentAlertsList.innerHTML = absentStudents
           .map((s) => {
@@ -2729,6 +2827,28 @@ self.addEventListener('fetch', (event) => {
       });
 
       // Parent Alerts Panel Interactions
+      if (rapidFireScopeToggle) {
+        rapidFireScopeToggle.addEventListener('click', () => {
+          rapidFireScope = rapidFireScope === 'both' ? 'primary' : 'both';
+          renderAttendanceTab();
+        });
+      }
+
+      if (sendNextPendingBtn) {
+        sendNextPendingBtn.addEventListener('click', () => {
+          const absentStudents = state.students
+            .filter((s) => currentAbsentIds.has(s.id))
+            .sort((a, b) => Number(a.roll) - Number(b.roll));
+          const { pending } = getRapidFireQueueStats(absentStudents);
+          if (!pending.length) {
+            showToast('All absent parents with phone numbers have been notified!');
+            return;
+          }
+          const next = pending[0];
+          sendParentWhatsApp(next.student.id, next.parentType);
+        });
+      }
+
       document.querySelectorAll('.parent-lang-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.settings.parentLang = btn.dataset.lang;
