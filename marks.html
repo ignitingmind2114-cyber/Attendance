@@ -117,6 +117,25 @@
             <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white flex items-center justify-center shrink-0 shadow-md overflow-hidden border border-slate-200 dark:border-slate-700">
               <img id="headerLogoImg" alt="Institute Logo" class="hidden w-full h-full object-contain bg-white p-0.5" />
               <svg id="headerDefaultIcon" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 id="headerInstituteTitle" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate max-w-[190px] sm:max-w-xs">
+                  Junior Science College
+                </h1>
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 dark:bg-slate-800 text-indigo-700 dark:text-cyan-300 border border-indigo-200 dark:border-slate-700 shrink-0">
+                  <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 dark:bg-cyan-400"></span>
+                  <span id="saveStatusText">Auto-saved</span>
+                </span>
+              </div>
+              <p id="headerClassSubtitle" class="text-xs font-semibold text-indigo-600 dark:text-cyan-400 truncate">
+                Class 11th Science • Unit Test Marks
+              </p>
+            </div>
+          </div>
+
           <!-- Mobile Switch & Theme Toggle -->
           <div class="flex items-center gap-1.5 shrink-0 lg:hidden">
             <a
@@ -599,40 +618,232 @@
       const ATTENDANCE_STORAGE_KEY = 'class11_science_attendance_v3';
 
       const SAMPLE_STUDENTS = [
-// ... existing code ... -->
-      function loadState() {
+        { id: 's1', roll: 1, name: 'Aarav Deshmukh', primaryPhone: '9876543210', secondaryPhone: '9876500001' },
+        { id: 's2', roll: 2, name: 'Ananya Kulkarni', primaryPhone: '9822112233', secondaryPhone: '' },
+        { id: 's3', roll: 3, name: 'Rohan Patil', primaryPhone: '9765432109', secondaryPhone: '9765000003' },
+        { id: 's4', roll: 4, name: 'Priya Joshi', primaryPhone: '9823000004', secondaryPhone: '' },
+        { id: 's5', roll: 5, name: 'Siddharth Shinde', primaryPhone: '9890123456', secondaryPhone: '' },
+        { id: 's6', roll: 6, name: 'Sneha Gokhale', primaryPhone: '9850654321', secondaryPhone: '9850000006' },
+      ];
+
+      function getTodayStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function createDefaultTest() {
+        return {
+          id: 'test_' + Date.now(),
+          name: 'Unit Test 1 (PCM)',
+          date: getTodayStr(),
+          passPercent: 35,
+          subjects: [
+            { id: 'sub_phy', name: 'Physics', maxMarks: 25 },
+            { id: 'sub_chem', name: 'Chemistry', maxMarks: 25 },
+            { id: 'sub_math', name: 'Maths', maxMarks: 25 },
+          ],
+          marks: {
+            s1: { sub_phy: 23, sub_chem: 21, sub_math: 24 },
+            s2: { sub_phy: 20, sub_chem: 22, sub_math: 19 },
+            s3: { sub_phy: 7, sub_chem: 12, sub_math: 10 },
+            s4: { sub_phy: 'AB', sub_chem: 'AB', sub_math: 'AB' },
+            s5: { sub_phy: 18, sub_chem: 16, sub_math: 21 },
+            s6: { sub_phy: 24, sub_chem: 24, sub_math: 25 },
+          },
+        };
+      }
+
+      // Application State
+      let state = {
+        settings: {
+          instituteName: 'Junior Science College',
+          className: 'Class 11th Science',
+          teacherName: 'Class Teacher',
+          logoDataUrl: '',
+          theme: 'dark',
+          countryCode: '91',
+          reportLang: 'mr',
+        },
+        students: [],
+        tests: [],
+        activeTestId: '',
+      };
+
+      // Runtime UI State
+      let currentTab = 'marks';
+      let marksSearchQuery = '';
+      let marksFilter = 'all';
+      let editingTestId = null;
+      let editingRosterStudentId = null;
+      let pendingConfirmAction = null;
+      let toastTimer = null;
+      let repoLogoUrl = '';
+
+      // =======================================================================
+      // DOM Elements
+      // =======================================================================
+      const htmlEl = document.documentElement;
+      const headerLogoImg = document.getElementById('headerLogoImg');
+      const headerDefaultIcon = document.getElementById('headerDefaultIcon');
+      const headerInstituteTitle = document.getElementById('headerInstituteTitle');
+      const headerClassSubtitle = document.getElementById('headerClassSubtitle');
+      const saveStatusText = document.getElementById('saveStatusText');
+      const navTabs = document.querySelectorAll('.nav-tab');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+      const testSelectorBar = document.getElementById('testSelectorBar');
+      const activeTestSelect = document.getElementById('activeTestSelect');
+      const activeTestMeta = document.getElementById('activeTestMeta');
+
+      // KPIs & Marks Tab
+      const kpiAppeared = document.getElementById('kpiAppeared');
+      const kpiPassed = document.getElementById('kpiPassed');
+      const kpiFailed = document.getElementById('kpiFailed');
+      const kpiAverage = document.getElementById('kpiAverage');
+      const marksSearchInput = document.getElementById('marksSearchInput');
+      const marksTableHead = document.getElementById('marksTableHead');
+      const marksTableBody = document.getElementById('marksTableBody');
+
+      // Results Tab
+      const toppersList = document.getElementById('toppersList');
+      const subjectStatsList = document.getElementById('subjectStatsList');
+      const parentReportList = document.getElementById('parentReportList');
+      const groupSummaryTextarea = document.getElementById('groupSummaryTextarea');
+      const openGroupSummaryWaLink = document.getElementById('openGroupSummaryWaLink');
+
+      // Roster & Settings Tab
+      const instituteNameInput = document.getElementById('instituteNameInput');
+      const classNameInput = document.getElementById('classNameInput');
+      const teacherNameInput = document.getElementById('teacherNameInput');
+      const countryCodeInput = document.getElementById('countryCodeInput');
+      const settingsLogoPreview = document.getElementById('settingsLogoPreview');
+      const settingsLogoEmpty = document.getElementById('settingsLogoEmpty');
+      const rosterCountBadge = document.getElementById('rosterCountBadge');
+      const rosterListContainer = document.getElementById('rosterListContainer');
+      const newRollInput = document.getElementById('newRollInput');
+      const newNameInput = document.getElementById('newNameInput');
+      const newP1Input = document.getElementById('newP1Input');
+      const newP2Input = document.getElementById('newP2Input');
+
+      // Modals & Toast
+      const testModal = document.getElementById('testModal');
+      const testModalTitle = document.getElementById('testModalTitle');
+      const testModalForm = document.getElementById('testModalForm');
+      const modalTestName = document.getElementById('modalTestName');
+      const modalTestDate = document.getElementById('modalTestDate');
+      const modalTestPassPct = document.getElementById('modalTestPassPct');
+      const modalSubjectsContainer = document.getElementById('modalSubjectsContainer');
+
+      const printModal = document.getElementById('printModal');
+      const printModalTitle = document.getElementById('printModalTitle');
+      const printableArea = document.getElementById('printableArea');
+
+      const bulkModal = document.getElementById('bulkModal');
+      const bulkTextarea = document.getElementById('bulkTextarea');
+
+      const confirmModal = document.getElementById('confirmModal');
+      const confirmTitle = document.getElementById('confirmTitle');
+      const confirmMessage = document.getElementById('confirmMessage');
+
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+
+      // =======================================================================
+      // Helper Utilities
+      // =======================================================================
+      function formatRoll(r) {
+        return String(r).padStart(2, '0');
+      }
+
+      function formatDateReadable(dateStr) {
+        if (!dateStr) return 'Today';
+        const [y, m, d] = dateStr.split('-').map(Number);
+        return new Date(y, m - 1, d).toLocaleDateString('en-IN', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        });
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = String(str ?? '');
+        return div.innerHTML;
+      }
+
+      function getNextRoll() {
+        if (!state.students.length) return 1;
+        return Math.max(...state.students.map((s) => Number(s.roll) || 0)) + 1;
+      }
+
+      function cleanPhone(raw) {
+        let digits = String(raw || '').replace(/\D/g, '');
+        if (!digits) return '';
+        const cc = String(state.settings.countryCode || '91').replace(/\D/g, '') || '91';
+        if (digits.length === 10) digits = cc + digits;
+        else if (digits.length === 11 && digits.startsWith('0')) digits = cc + digits.slice(1);
+        return digits;
+      }
+
+      function showToast(msg) {
+        toastText.textContent = msg;
+        toast.classList.remove('opacity-0', '-translate-y-3');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', '-translate-y-3');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2800);
+      }
+
+      function copyTextSafe(text, msg = 'Copied!') {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && typeof parsed === 'object') {
-              state.settings = { ...state.settings, ...(parsed.settings || {}) };
-              if (Array.isArray(parsed.students)) state.students = parsed.students;
-              if (Array.isArray(parsed.tests)) state.tests = parsed.tests;
-              state.activeTestId = parsed.activeTestId || (state.tests[0]?.id || '');
-              return;
-            }
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, 99999);
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(msg);
+        } catch (err) {
+          showToast('Please copy manually from the text box.');
+        }
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        confirmTitle.textContent = title;
+        confirmMessage.textContent = message;
+        pendingConfirmAction = onConfirm;
+        confirmModal.classList.remove('hidden');
+      }
+
+      function getActiveTest() {
+        let t = state.tests.find((x) => x.id === state.activeTestId);
+        if (!t && state.tests.length) {
+          t = state.tests[0];
+          state.activeTestId = t.id;
+        }
+        return t || null;
+      }
+
+      // =======================================================================
+      // Persistence & Attendance App Auto-Sync
+      // =======================================================================
+      function saveState(showIndicator = true) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (showIndicator && saveStatusText) {
+            saveStatusText.textContent = 'Saved';
+            setTimeout(() => {
+              if (saveStatusText) saveStatusText.textContent = 'Auto-saved';
+            }, 1200);
           }
         } catch (err) {
-          console.error('Failed to load state:', err);
+          showToast('Storage full! Export backup.');
         }
-
-        // First-time open: auto-pull real student roster from Attendance App if available on this device
-        const pulledFromAttendance = syncFromAttendanceLocalStorage(true);
-        if (pulledFromAttendance) {
-          const cleanTest = createDefaultTest();
-          cleanTest.marks = {};
-          state.tests = [cleanTest];
-          state.activeTestId = cleanTest.id;
-          saveState(false);
-          return;
-        }
-
-        state.students = JSON.parse(JSON.stringify(SAMPLE_STUDENTS));
-        const defTest = createDefaultTest();
-        state.tests = [defTest];
-        state.activeTestId = defTest.id;
-        saveState(false);
       }
 
       function syncFromAttendanceLocalStorage(silent = false) {
@@ -676,12 +887,1411 @@
           return false;
         }
       }
-// ... existing code ... -->
-      // 1-Tap Direct Sync from Attendance App (Same Device)
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              state.settings = { ...state.settings, ...(parsed.settings || {}) };
+              if (Array.isArray(parsed.students)) state.students = parsed.students;
+              if (Array.isArray(parsed.tests)) state.tests = parsed.tests;
+              state.activeTestId = parsed.activeTestId || (state.tests[0]?.id || '');
+              if (!state.tests.length) {
+                const def = createDefaultTest();
+                def.marks = {};
+                state.tests = [def];
+                state.activeTestId = def.id;
+              }
+              return;
+            }
+          }
+        } catch (err) {
+          console.error('Failed to load state:', err);
+        }
+
+        // First-time open: auto-pull real student roster from Attendance App if present
+        const pulled = syncFromAttendanceLocalStorage(true);
+        if (pulled) {
+          const cleanTest = createDefaultTest();
+          cleanTest.marks = {};
+          state.tests = [cleanTest];
+          state.activeTestId = cleanTest.id;
+          saveState(false);
+          return;
+        }
+
+        state.students = JSON.parse(JSON.stringify(SAMPLE_STUDENTS));
+        const defTest = createDefaultTest();
+        state.tests = [defTest];
+        state.activeTestId = defTest.id;
+        saveState(false);
+      }
+
+      // =======================================================================
+      // Theme & Branding
+      // =======================================================================
+      function applyTheme(theme) {
+        state.settings.theme = theme === 'light' ? 'light' : 'dark';
+        htmlEl.classList.toggle('dark', state.settings.theme === 'dark');
+        saveState(false);
+      }
+
+      function getActiveLogoSrc() {
+        return state.settings.logoDataUrl || repoLogoUrl || '';
+      }
+
+      function detectRepoLogo() {
+        const probe = new Image();
+        probe.onload = () => {
+          repoLogoUrl = './logo.png';
+          renderBranding();
+        };
+        probe.onerror = () => {
+          repoLogoUrl = '';
+        };
+        probe.src = './logo.png';
+      }
+
+      function renderBranding() {
+        const { instituteName, className, teacherName, countryCode } = state.settings;
+        headerInstituteTitle.textContent = instituteName || 'Junior Science College';
+        headerClassSubtitle.textContent = `${className || 'Class 11th Science'} • Unit Test Marks`;
+
+        if (instituteNameInput.value !== (instituteName || '')) instituteNameInput.value = instituteName || '';
+        if (classNameInput.value !== (className || '')) classNameInput.value = className || '';
+        if (teacherNameInput.value !== (teacherName || '')) teacherNameInput.value = teacherName || '';
+        if (countryCodeInput.value !== (countryCode || '91')) countryCodeInput.value = countryCode || '91';
+
+        const logo = getActiveLogoSrc();
+        const hasLogo = Boolean(logo);
+        headerLogoImg.src = logo;
+        headerLogoImg.classList.toggle('hidden', !hasLogo);
+        headerDefaultIcon.classList.toggle('hidden', hasLogo);
+
+        settingsLogoPreview.src = logo;
+        settingsLogoPreview.classList.toggle('hidden', !hasLogo);
+        settingsLogoEmpty.classList.toggle('hidden', hasLogo);
+
+        if (hasLogo) {
+          const fav = document.getElementById('appFavicon');
+          const apple = document.getElementById('appleTouchIcon');
+          if (fav) fav.href = logo;
+          if (apple) apple.href = logo;
+        }
+      }
+
+      // =======================================================================
+      // Core Result Calculation Engine (Totals, %, Pass/Fail, Ranks, Analytics)
+      // =======================================================================
+      function computeTestResults(test) {
+        if (!test) return { rows: [], appearedCount: 0, passedCount: 0, failedCount: 0, absentCount: 0, classAvg: 0, totalMax: 0, subjectStats: [] };
+        const subjects = test.subjects || [];
+        const totalMax = subjects.reduce((acc, sub) => acc + (Number(sub.maxMarks) || 0), 0);
+        const passPct = Number(test.passPercent) || 35;
+
+        const rows = state.students
+          .slice()
+          .sort((a, b) => Number(a.roll) - Number(b.roll))
+          .map((student) => {
+            const sm = (test.marks && test.marks[student.id]) || {};
+            let obtained = 0;
+            let enteredSubjects = 0;
+            let absentSubjects = 0;
+            let anySubjectFailed = false;
+            const subjectScores = {};
+
+            subjects.forEach((sub) => {
+              const rawVal = sm[sub.id];
+              const maxM = Number(sub.maxMarks) || 0;
+              const passMarks = Math.ceil((maxM * passPct) / 100);
+
+              if (rawVal === 'AB') {
+                absentSubjects++;
+                subjectScores[sub.id] = { raw: 'AB', num: null, passed: false, isAbsent: true };
+              } else if (rawVal !== '' && rawVal !== undefined && rawVal !== null && !Number.isNaN(Number(rawVal))) {
+                const num = Number(rawVal);
+                obtained += num;
+                enteredSubjects++;
+                const subPass = num >= passMarks;
+                if (!subPass) anySubjectFailed = true;
+                subjectScores[sub.id] = { raw: num, num, passed: subPass, isAbsent: false };
+              } else {
+                subjectScores[sub.id] = { raw: '', num: null, passed: null, isAbsent: false };
+              }
+            });
+
+            let status = 'PENDING';
+            if (subjects.length > 0 && absentSubjects === subjects.length) {
+              status = 'ABSENT';
+            } else if (enteredSubjects > 0 || absentSubjects > 0) {
+              const pctCalc = totalMax > 0 ? (obtained / totalMax) * 100 : 0;
+              if (absentSubjects > 0 || anySubjectFailed || pctCalc < passPct) {
+                status = 'FAIL';
+              } else {
+                status = 'PASS';
+              }
+            }
+
+            const pct = totalMax > 0 && enteredSubjects > 0 ? Number(((obtained / totalMax) * 100).toFixed(1)) : 0;
+            return {
+              student,
+              subjectScores,
+              obtained,
+              totalMax,
+              pct,
+              status,
+              rank: null,
+              hasMarks: enteredSubjects > 0,
+            };
+          });
+
+        // Compute Ranks (only for students who appeared and passed, or have marks if all failed)
+        const rankable = rows
+          .filter((r) => r.status === 'PASS')
+          .sort((a, b) => b.obtained - a.obtained);
+
+        let lastScore = null;
+        let currentRank = 0;
+        rankable.forEach((r, idx) => {
+          if (r.obtained !== lastScore) {
+            currentRank = idx + 1;
+            lastScore = r.obtained;
+          }
+          r.rank = currentRank;
+        });
+
+        const appearedRows = rows.filter((r) => r.hasMarks);
+        const passedCount = rows.filter((r) => r.status === 'PASS').length;
+        const failedCount = rows.filter((r) => r.status === 'FAIL').length;
+        const absentCount = rows.filter((r) => r.status === 'ABSENT').length;
+        const classAvg = appearedRows.length
+          ? Number((appearedRows.reduce((acc, r) => acc + r.pct, 0) / appearedRows.length).toFixed(1))
+          : 0;
+
+        // Subject-wise Stats
+        const subjectStats = subjects.map((sub) => {
+          const maxM = Number(sub.maxMarks) || 0;
+          let count = 0;
+          let sum = 0;
+          let highest = 0;
+          let passC = 0;
+          let abC = 0;
+          rows.forEach((r) => {
+            const sc = r.subjectScores[sub.id];
+            if (!sc) return;
+            if (sc.isAbsent) abC++;
+            else if (sc.num !== null) {
+              count++;
+              sum += sc.num;
+              if (sc.num > highest) highest = sc.num;
+              if (sc.passed) passC++;
+            }
+          });
+          return {
+            subject: sub,
+            appeared: count,
+            absent: abC,
+            avg: count ? Number((sum / count).toFixed(1)) : 0,
+            highest,
+            passCount: passC,
+            passPct: count ? Math.round((passC / count) * 100) : 0,
+            maxMarks: maxM,
+          };
+        });
+
+        return {
+          rows,
+          appearedCount: appearedRows.length,
+          passedCount,
+          failedCount,
+          absentCount,
+          classAvg,
+          totalMax,
+          subjectStats,
+        };
+      }
+
+      // =======================================================================
+      // Parent Report Card & Group Summary Message Builders
+      // =======================================================================
+      function buildParentReportMessage(row, test, plainText = false) {
+        const inst = state.settings.instituteName || 'Junior Science College';
+        const cls = state.settings.className || 'Class 11th Science';
+        const teacher = state.settings.teacherName || 'Class Teacher';
+        const b = plainText ? '' : '*';
+        const s = row.student;
+        const isMr = state.settings.reportLang === 'mr';
+
+        const subLines = test.subjects.map((sub) => {
+          const sc = row.subjectScores[sub.id];
+          const valStr = sc?.isAbsent ? 'AB' : sc?.num !== null ? `${sc.num}/${sub.maxMarks}` : '—';
+          return `• ${sub.name}: ${b}${valStr}${b}`;
+        });
+
+        if (isMr) {
+          const statusMr = row.status === 'PASS' ? 'उत्तीर्ण (PASS) ✅' : row.status === 'ABSENT' ? 'गैरहजर (ABSENT) ❌' : 'अनुत्तीर्ण (FAIL) ⚠️';
+          const rankLine = row.rank ? `वर्ग क्रमांक (Rank): ${b}#${row.rank}${b}\n` : '';
+          return (
+            `नमस्कार पालक,\n` +
+            `${b}${inst}${b} (${cls})\n` +
+            `परीक्षा: ${b}${test.name}${b} (${formatDateReadable(test.date)})\n\n` +
+            `विद्यार्थी: ${b}${s.name}${b} (हजेरी क्र. ${formatRoll(s.roll)})\n` +
+            subLines.join('\n') + `\n\n` +
+            `एकूण गुण: ${b}${row.obtained} / ${row.totalMax} (${row.pct}%)${b}\n` +
+            rankLine +
+            `निकाल: ${b}${statusMr}${b}\n` +
+            `- ${teacher}`
+          );
+        }
+
+        const statusEn = row.status === 'PASS' ? 'PASS ✅' : row.status === 'ABSENT' ? 'ABSENT ❌' : 'NEEDS IMPROVEMENT ⚠️';
+        const rankLineEn = row.rank ? `Class Rank: ${b}#${row.rank}${b}\n` : '';
+        return (
+          `Dear Parent,\n` +
+          `${b}${inst}${b} (${cls})\n` +
+          `Test: ${b}${test.name}${b} (${formatDateReadable(test.date)})\n\n` +
+          `Student: ${b}${s.name}${b} (Roll No. ${formatRoll(s.roll)})\n` +
+          subLines.join('\n') + `\n\n` +
+          `Total: ${b}${row.obtained} / ${row.totalMax} (${row.pct}%)${b}\n` +
+          rankLineEn +
+          `Result: ${b}${statusEn}${b}\n` +
+          `- ${teacher}`
+        );
+      }
+
+      function buildClassGroupSummary(test, calc) {
+        const inst = state.settings.instituteName || 'Junior Science College';
+        const cls = state.settings.className || 'Class 11th Science';
+        const isMr = state.settings.reportLang === 'mr';
+        const toppers = calc.rows.filter((r) => r.rank && r.rank <= 3).sort((a, b) => a.rank - b.rank);
+        const medals = { 1: '🥇', 2: '🥈', 3: '🥉' };
+
+        const lines = [];
+        if (isMr) {
+          lines.push(`*${inst} — ${cls}*`);
+          lines.push(`📊 *${test.name} निकाल अहवाल*`);
+          lines.push(`दिनांक: ${formatDateReadable(test.date)}`);
+          lines.push(`एकूण: ${state.students.length} | उपस्थित: ${calc.appearedCount} | उत्तीर्ण: ${calc.passedCount} | सरासरी: ${calc.classAvg}%`);
+          lines.push('');
+          if (toppers.length) {
+            lines.push('🏆 *वर्गातील प्रथम ३ विद्यार्थी (Toppers):*');
+            toppers.forEach((t) => {
+              lines.push(`${medals[t.rank] || '🏅'} क्र. ${t.rank}: *${t.student.name}* — ${t.obtained}/${t.totalMax} (${t.pct}%)`);
+            });
+          } else {
+            lines.push('_अद्याप उत्तीर्ण विद्यार्थ्यांचे गुण नोंदवलेले नाहीत._');
+          }
+          lines.push('');
+          lines.push('_सर्व विद्यार्थ्यांचे अभिनंदन! पालकांनी आपल्या पाल्याचा वैयक्तिक निकाल तपासावा._');
+        } else {
+          lines.push(`*${inst} — ${cls}*`);
+          lines.push(`📊 *${test.name} Result Summary*`);
+          lines.push(`Date: ${formatDateReadable(test.date)}`);
+          lines.push(`Total: ${state.students.length} | Appeared: ${calc.appearedCount} | Passed: ${calc.passedCount} | Class Avg: ${calc.classAvg}%`);
+          lines.push('');
+          if (toppers.length) {
+            lines.push('🏆 *Class Toppers:*');
+            toppers.forEach((t) => {
+              lines.push(`${medals[t.rank] || '🏅'} Rank #${t.rank}: *${t.student.name}* — ${t.obtained}/${t.totalMax} (${t.pct}%)`);
+            });
+          } else {
+            lines.push('_No passing marks entered yet._');
+          }
+          lines.push('');
+          lines.push('_Congratulations to all achievers! Parents please review individual report cards._');
+        }
+        return lines.join('\n');
+      }
+
+      // =======================================================================
+      // Render Functions
+      // =======================================================================
+      function switchTab(tab) {
+        currentTab = tab || 'marks';
+        navTabs.forEach((btn) => {
+          const active = btn.dataset.tab === currentTab;
+          btn.className = active
+            ? 'nav-tab flex-1 lg:flex-none whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-bold rounded-lg transition-all bg-cyan-400 text-slate-950 shadow-sm'
+            : 'nav-tab flex-1 lg:flex-none whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-bold rounded-lg transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+        });
+        tabPanels.forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${currentTab}`));
+        testSelectorBar.classList.toggle('hidden', currentTab === 'roster');
+        renderAll();
+      }
+
+      function renderTestSelector() {
+        const test = getActiveTest();
+        activeTestSelect.innerHTML = state.tests
+          .map((t) => `<option value="${t.id}" ${test && t.id === test.id ? 'selected' : ''}>${escapeHtml(t.name)} (${formatDateReadable(t.date)})</option>`)
+          .join('');
+        if (test) {
+          const totalMax = test.subjects.reduce((acc, s) => acc + (Number(s.maxMarks) || 0), 0);
+          activeTestMeta.textContent = `${test.subjects.length} Subject(s) • Max ${totalMax} Marks • Pass ${test.passPercent}%`;
+        } else {
+          activeTestMeta.textContent = '';
+        }
+      }
+
+      function renderKpis(calc) {
+        kpiAppeared.textContent = `${calc.appearedCount} / ${state.students.length}`;
+        const passRate = calc.appearedCount ? Math.round((calc.passedCount / calc.appearedCount) * 100) : 0;
+        kpiPassed.textContent = `${calc.passedCount} (${passRate}%)`;
+        kpiFailed.textContent = `${calc.failedCount + calc.absentCount}`;
+        kpiAverage.textContent = `${calc.classAvg}%`;
+      }
+
+      function renderMarksTab() {
+        const test = getActiveTest();
+        if (!test) return;
+        const calc = computeTestResults(test);
+        renderKpis(calc);
+
+        document.querySelectorAll('.marks-filter-btn').forEach((btn) => {
+          const active = btn.dataset.filter === marksFilter;
+          btn.className = active
+            ? 'marks-filter-btn px-3 py-2 rounded-xl transition bg-cyan-400 text-slate-950'
+            : 'marks-filter-btn px-3 py-2 rounded-xl transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+        });
+
+        // Header
+        const subHeaders = test.subjects
+          .map((sub) => `<th class="px-3 py-3 text-center whitespace-nowrap">${escapeHtml(sub.name)} <span class="text-[10px] text-cyan-600 dark:text-cyan-400">(/${sub.maxMarks})</span></th>`)
+          .join('');
+        marksTableHead.innerHTML = `
+          <tr>
+            <th class="px-3 py-3">Roll</th>
+            <th class="px-3 py-3">Student Name</th>
+            ${subHeaders}
+            <th class="px-3 py-3 text-center">Total</th>
+            <th class="px-3 py-3 text-center">%</th>
+            <th class="px-3 py-3 text-center">Rank</th>
+            <th class="px-3 py-3 text-right">Status</th>
+          </tr>
+        `;
+
+        // Filter Rows
+        const q = marksSearchQuery.trim().toLowerCase();
+        const filtered = calc.rows.filter((r) => {
+          if (q && !r.student.name.toLowerCase().includes(q) && !String(r.student.roll).includes(q) && !formatRoll(r.student.roll).includes(q)) {
+            return false;
+          }
+          if (marksFilter === 'pass' && r.status !== 'PASS') return false;
+          if (marksFilter === 'fail' && r.status !== 'FAIL') return false;
+          if (marksFilter === 'absent' && r.status !== 'ABSENT') return false;
+          return true;
+        });
+
+        if (!filtered.length) {
+          marksTableBody.innerHTML = `<tr><td colspan="${test.subjects.length + 6}" class="px-4 py-10 text-center text-sm text-slate-500 dark:text-slate-400">No matching students found.</td></tr>`;
+          return;
+        }
+
+        marksTableBody.innerHTML = filtered
+          .map((r) => {
+            const s = r.student;
+            const subCells = test.subjects
+              .map((sub) => {
+                const sc = r.subjectScores[sub.id] || { raw: '', isAbsent: false };
+                const isAb = sc.isAbsent;
+                return `
+                  <td class="px-2 py-2 text-center whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1">
+                      <input
+                        type="number"
+                        step="0.5"
+                        min="0"
+                        max="${sub.maxMarks}"
+                        data-mark-input="${s.id}"
+                        data-sub-id="${sub.id}"
+                        value="${isAb ? '' : sc.raw}"
+                        placeholder="${isAb ? 'AB' : '—'}"
+                        ${isAb ? 'disabled' : ''}
+                        class="w-14 px-2 py-1.5 text-center text-sm font-bold rounded-lg border focus:outline-none focus:ring-2 focus:ring-cyan-500 ${
+                          isAb
+                            ? 'bg-rose-100/70 dark:bg-rose-950/40 text-rose-600 border-rose-300 dark:border-rose-500/40 cursor-not-allowed'
+                            : 'bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white border-slate-300 dark:border-slate-700'
+                        }"
+                      />
+                      <button
+                        type="button"
+                        data-ab-toggle="${s.id}"
+                        data-sub-id="${sub.id}"
+                        title="Toggle Absent"
+                        class="px-1.5 py-1.5 text-[10px] font-extrabold rounded-lg border transition ${
+                          isAb
+                            ? 'bg-rose-600 text-white border-rose-600'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:text-rose-600'
+                        }"
+                      >AB</button>
+                    </div>
+                  </td>
+                `;
+              })
+              .join('');
+
+            const statusBadge =
+              r.status === 'PASS'
+                ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">PASS</span>'
+                : r.status === 'FAIL'
+                ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300">FAIL</span>'
+                : r.status === 'ABSENT'
+                ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300">ABSENT</span>'
+                : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">—</span>';
+
+            return `
+              <tr data-row-student="${s.id}" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition">
+                <td class="px-3 py-2.5 font-extrabold text-slate-600 dark:text-slate-400">${formatRoll(s.roll)}</td>
+                <td class="px-3 py-2.5 font-bold text-slate-900 dark:text-white whitespace-nowrap">${escapeHtml(s.name)}</td>
+                ${subCells}
+                <td data-cell-total="${s.id}" class="px-3 py-2.5 text-center font-extrabold text-slate-900 dark:text-white whitespace-nowrap">${r.hasMarks ? `${r.obtained}/${r.totalMax}` : '—'}</td>
+                <td data-cell-pct="${s.id}" class="px-3 py-2.5 text-center font-bold text-cyan-700 dark:text-cyan-400 whitespace-nowrap">${r.hasMarks ? `${r.pct}%` : '—'}</td>
+                <td data-cell-rank="${s.id}" class="px-3 py-2.5 text-center font-extrabold text-amber-600 dark:text-amber-300">${r.rank ? `#${r.rank}` : '—'}</td>
+                <td data-cell-status="${s.id}" class="px-3 py-2.5 text-right whitespace-nowrap">${statusBadge}</td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      // Lightweight live update when typing marks so mobile keyboard focus stays intact
+      function updateRowSummaryCellsOnly(test) {
+        const calc = computeTestResults(test);
+        renderKpis(calc);
+        calc.rows.forEach((r) => {
+          const id = r.student.id;
+          const totalEl = marksTableBody.querySelector(`[data-cell-total="${id}"]`);
+          const pctEl = marksTableBody.querySelector(`[data-cell-pct="${id}"]`);
+          const rankEl = marksTableBody.querySelector(`[data-cell-rank="${id}"]`);
+          const statusEl = marksTableBody.querySelector(`[data-cell-status="${id}"]`);
+          if (totalEl) totalEl.textContent = r.hasMarks ? `${r.obtained}/${r.totalMax}` : '—';
+          if (pctEl) pctEl.textContent = r.hasMarks ? `${r.pct}%` : '—';
+          if (rankEl) rankEl.textContent = r.rank ? `#${r.rank}` : '—';
+          if (statusEl) {
+            statusEl.innerHTML =
+              r.status === 'PASS'
+                ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">PASS</span>'
+                : r.status === 'FAIL'
+                ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300">FAIL</span>'
+                : r.status === 'ABSENT'
+                ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300">ABSENT</span>'
+                : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">—</span>';
+          }
+        });
+      }
+
+      function renderResultsTab() {
+        const test = getActiveTest();
+        if (!test) return;
+        const calc = computeTestResults(test);
+
+        // Language Toggle Buttons
+        document.querySelectorAll('.lang-toggle-btn').forEach((btn) => {
+          const active = btn.dataset.lang === state.settings.reportLang;
+          btn.className = active
+            ? 'lang-toggle-btn px-3 py-1 rounded-lg transition bg-emerald-600 text-white'
+            : 'lang-toggle-btn px-3 py-1 rounded-lg transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+        });
+
+        // Toppers
+        const toppers = calc.rows.filter((r) => r.rank && r.rank <= 3).sort((a, b) => a.rank - b.rank);
+        const medals = { 1: '🥇', 2: '🥈', 3: '🥉' };
+        if (!toppers.length) {
+          toppersList.innerHTML = '<p class="text-xs text-slate-500 dark:text-slate-400">Enter passing marks in the Marks Entry tab to see class toppers.</p>';
+        } else {
+          toppersList.innerHTML = toppers
+            .map((t) => `
+              <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-500/30 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="text-xl shrink-0">${medals[t.rank] || '🏅'}</span>
+                  <div class="min-w-0">
+                    <p class="text-sm font-extrabold text-slate-900 dark:text-white truncate">${escapeHtml(t.student.name)}</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Roll ${formatRoll(t.student.roll)} • Rank #${t.rank}</p>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="text-sm font-extrabold text-amber-700 dark:text-amber-300">${t.pct}%</p>
+                  <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${t.obtained}/${t.totalMax}</p>
+                </div>
+              </div>
+            `)
+            .join('');
+        }
+
+        // Subject Stats
+        subjectStatsList.innerHTML = calc.subjectStats
+          .map((st) => `
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <p class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(st.subject.name)}</p>
+                <span class="text-[11px] font-bold text-cyan-700 dark:text-cyan-400">Max ${st.maxMarks}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center pt-1">
+                <div class="bg-white dark:bg-slate-900 rounded-lg p-1.5 border border-slate-200 dark:border-slate-800">
+                  <p class="text-[10px] text-slate-400">Avg</p>
+                  <p class="text-xs font-extrabold text-slate-900 dark:text-white">${st.avg}</p>
+                </div>
+                <div class="bg-white dark:bg-slate-900 rounded-lg p-1.5 border border-slate-200 dark:border-slate-800">
+                  <p class="text-[10px] text-slate-400">Highest</p>
+                  <p class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">${st.highest}</p>
+                </div>
+                <div class="bg-white dark:bg-slate-900 rounded-lg p-1.5 border border-slate-200 dark:border-slate-800">
+                  <p class="text-[10px] text-slate-400">Pass %</p>
+                  <p class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">${st.passPct}%</p>
+                </div>
+              </div>
+            </div>
+          `)
+          .join('');
+
+        // Parent Report Cards List
+        parentReportList.innerHTML = calc.rows
+          .map((r) => {
+            const s = r.student;
+            const badge =
+              r.status === 'PASS'
+                ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">PASS</span>'
+                : r.status === 'FAIL'
+                ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300">FAIL</span>'
+                : r.status === 'ABSENT'
+                ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300">ABSENT</span>'
+                : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">PENDING</span>';
+
+            const p1Clean = cleanPhone(s.primaryPhone);
+            const p2Clean = cleanPhone(s.secondaryPhone);
+
+            return `
+              <div class="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xs font-extrabold text-slate-500 dark:text-slate-400">Roll ${formatRoll(s.roll)}</span>
+                    <p class="text-sm font-extrabold text-slate-900 dark:text-white truncate">${escapeHtml(s.name)}</p>
+                    ${badge}
+                  </div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Score: <strong class="text-slate-800 dark:text-slate-200">${r.hasMarks ? `${r.obtained}/${r.totalMax} (${r.pct}%)` : '—'}</strong>
+                    ${r.rank ? `• Rank <strong class="text-amber-600 dark:text-amber-300">#${r.rank}</strong>` : ''}
+                  </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                  <button type="button" data-print-slip="${s.id}" class="px-2.5 py-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition">
+                    🖨️ Slip
+                  </button>
+                  ${
+                    p1Clean
+                      ? `<button type="button" data-send-wa="${s.id}" data-ptype="primary" class="px-2.5 py-1.5 text-[11px] font-extrabold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg transition">WA P1</button>
+                         <button type="button" data-send-sms="${s.id}" data-ptype="primary" class="px-2.5 py-1.5 text-[11px] font-extrabold text-slate-950 bg-cyan-400 hover:bg-cyan-300 rounded-lg transition">SMS P1</button>`
+                      : `<span class="text-[10px] italic text-slate-400 px-1">No P1</span>`
+                  }
+                  ${
+                    p2Clean
+                      ? `<button type="button" data-send-wa="${s.id}" data-ptype="secondary" class="px-2.5 py-1.5 text-[11px] font-extrabold text-white bg-teal-600 hover:bg-teal-500 rounded-lg transition">WA P2</button>`
+                      : ''
+                  }
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        // Class Group Summary
+        const summaryText = buildClassGroupSummary(test, calc);
+        groupSummaryTextarea.value = summaryText;
+        openGroupSummaryWaLink.href = `https://wa.me/?text=${encodeURIComponent(summaryText)}`;
+      }
+
+      function renderRosterTab() {
+        rosterCountBadge.textContent = state.students.length;
+        if (!state.students.length) {
+          rosterListContainer.innerHTML = '<p class="p-6 text-center text-sm text-slate-500">No students yet. Sync from Attendance App or add students above.</p>';
+          return;
+        }
+        rosterListContainer.innerHTML = state.students
+          .slice()
+          .sort((a, b) => Number(a.roll) - Number(b.roll))
+          .map((s) => {
+            if (editingRosterStudentId === s.id) {
+              return `
+                <div class="p-3.5 bg-cyan-50/60 dark:bg-slate-900 space-y-2">
+                  <div class="grid grid-cols-3 gap-2">
+                    <input type="number" min="1" data-eroll="${s.id}" value="${escapeHtml(s.roll)}" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                    <input type="text" data-ename="${s.id}" value="${escapeHtml(s.name)}" class="col-span-2 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <input type="tel" data-ep1="${s.id}" value="${escapeHtml(s.primaryPhone || '')}" placeholder="Father Phone" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                    <input type="tel" data-ep2="${s.id}" value="${escapeHtml(s.secondaryPhone || '')}" placeholder="Mother Phone" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                  </div>
+                  <div class="flex justify-end gap-2">
+                    <button type="button" data-cancel-redit class="px-3 py-1 text-xs font-bold bg-slate-200 dark:bg-slate-800 rounded-lg">Cancel</button>
+                    <button type="button" data-save-redit="${s.id}" class="px-3 py-1 text-xs font-extrabold text-slate-950 bg-cyan-400 rounded-lg">Save</button>
+                  </div>
+                </div>
+              `;
+            }
+            return `
+              <div class="p-3 flex items-center justify-between gap-2 hover:bg-white dark:hover:bg-slate-900/70">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-7 h-7 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-extrabold flex items-center justify-center shrink-0">${formatRoll(s.roll)}</span>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHtml(s.name)}</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      P1: ${s.primaryPhone ? escapeHtml(s.primaryPhone) : '—'} • P2: ${s.secondaryPhone ? escapeHtml(s.secondaryPhone) : '—'}
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-start-redit="${s.id}" class="px-2.5 py-1 text-xs font-bold text-cyan-700 dark:text-cyan-300 bg-cyan-50 dark:bg-cyan-500/15 rounded-lg">Edit</button>
+                  <button type="button" data-del-rstudent="${s.id}" class="px-2.5 py-1 text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 rounded-lg">Del</button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderAll() {
+        renderBranding();
+        renderTestSelector();
+        renderMarksTab();
+        renderResultsTab();
+        renderRosterTab();
+      }
+
+      // =======================================================================
+      // Printable A4 Result Sheet & Individual Student Progress Slip
+      // =======================================================================
+      function openPrintResultSheet() {
+        const test = getActiveTest();
+        if (!test) return;
+        const calc = computeTestResults(test);
+        const logo = getActiveLogoSrc();
+        const logoHtml = logo ? `<img src="${logo}" alt="Logo" class="w-14 h-14 object-contain shrink-0" />` : '';
+
+        const subTh = test.subjects.map((sub) => `<th class="border border-slate-400 px-2 py-1.5 text-center bg-slate-100">${escapeHtml(sub.name)}<br/>(/${sub.maxMarks})</th>`).join('');
+        const bodyRows = calc.rows
+          .map((r) => {
+            const subTd = test.subjects
+              .map((sub) => {
+                const sc = r.subjectScores[sub.id];
+                const txt = sc?.isAbsent ? 'AB' : sc?.num !== null ? sc.num : '—';
+                const cls = sc?.isAbsent || sc?.passed === false ? 'text-rose-700 font-bold bg-rose-50' : '';
+                return `<td class="border border-slate-300 px-2 py-1 text-center ${cls}">${txt}</td>`;
+              })
+              .join('');
+            return `
+              <tr>
+                <td class="border border-slate-300 px-2 py-1 text-center font-bold">${formatRoll(r.student.roll)}</td>
+                <td class="border border-slate-300 px-2 py-1 font-semibold">${escapeHtml(r.student.name)}</td>
+                ${subTd}
+                <td class="border border-slate-300 px-2 py-1 text-center font-bold">${r.hasMarks ? `${r.obtained}/${r.totalMax}` : '—'}</td>
+                <td class="border border-slate-300 px-2 py-1 text-center font-bold">${r.hasMarks ? `${r.pct}%` : '—'}</td>
+                <td class="border border-slate-300 px-2 py-1 text-center font-bold">${r.rank ? `#${r.rank}` : '—'}</td>
+                <td class="border border-slate-300 px-2 py-1 text-center font-bold ${r.status === 'PASS' ? 'text-emerald-700' : 'text-rose-700'}">${r.status}</td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        printModalTitle.textContent = `${test.name} — Printable Result Sheet`;
+        printableArea.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between border-b-2 border-slate-800 pb-3 gap-4">
+              <div class="flex items-center gap-3">
+                ${logoHtml}
+                <div>
+                  <h1 class="text-lg font-extrabold uppercase">${escapeHtml(state.settings.instituteName)}</h1>
+                  <p class="text-xs font-bold text-slate-700">${escapeHtml(state.settings.className)} &mdash; ${escapeHtml(test.name)} RESULT SHEET</p>
+                </div>
+              </div>
+              <div class="text-right text-xs space-y-0.5">
+                <p><strong>Date:</strong> ${escapeHtml(formatDateReadable(test.date))}</p>
+                <p><strong>Teacher:</strong> ${escapeHtml(state.settings.teacherName)}</p>
+                <p><strong>Passed:</strong> ${calc.passedCount}/${calc.appearedCount} • <strong>Avg:</strong> ${calc.classAvg}%</p>
+              </div>
+            </div>
+            <table class="w-full border-collapse text-xs">
+              <thead>
+                <tr>
+                  <th class="border border-slate-400 px-2 py-1.5 bg-slate-100">Roll</th>
+                  <th class="border border-slate-400 px-2 py-1.5 text-left bg-slate-100">Student Name</th>
+                  ${subTh}
+                  <th class="border border-slate-400 px-2 py-1.5 text-center bg-slate-100">Total</th>
+                  <th class="border border-slate-400 px-2 py-1.5 text-center bg-slate-100">%</th>
+                  <th class="border border-slate-400 px-2 py-1.5 text-center bg-slate-100">Rank</th>
+                  <th class="border border-slate-400 px-2 py-1.5 text-center bg-slate-100">Result</th>
+                </tr>
+              </thead>
+              <tbody>${bodyRows}</tbody>
+            </table>
+            <div class="print-avoid-break grid grid-cols-3 gap-8 pt-10 text-center text-xs font-bold">
+              <div class="border-t border-slate-600 pt-1.5">Class Teacher Signature</div>
+              <div class="border-t border-slate-600 pt-1.5">HOD Signature</div>
+              <div class="border-t border-slate-600 pt-1.5">Principal Signature</div>
+            </div>
+          </div>
+        `;
+        printModal.classList.remove('hidden');
+      }
+
+      function openPrintStudentSlip(studentId) {
+        const test = getActiveTest();
+        if (!test) return;
+        const calc = computeTestResults(test);
+        const row = calc.rows.find((r) => r.student.id === studentId);
+        if (!row) return;
+        const logo = getActiveLogoSrc();
+        const logoHtml = logo ? `<img src="${logo}" alt="Logo" class="w-12 h-12 object-contain shrink-0" />` : '';
+
+        const subRows = test.subjects
+          .map((sub) => {
+            const sc = row.subjectScores[sub.id];
+            const val = sc?.isAbsent ? 'ABSENT' : sc?.num !== null ? sc.num : '—';
+            const res = sc?.isAbsent ? 'ABSENT' : sc?.passed === true ? 'PASS' : sc?.passed === false ? 'FAIL' : '—';
+            return `
+              <tr>
+                <td class="border border-slate-400 px-3 py-1.5 font-semibold">${escapeHtml(sub.name)}</td>
+                <td class="border border-slate-400 px-3 py-1.5 text-center">${sub.maxMarks}</td>
+                <td class="border border-slate-400 px-3 py-1.5 text-center font-bold">${val}</td>
+                <td class="border border-slate-400 px-3 py-1.5 text-center font-bold ${res === 'PASS' ? 'text-emerald-700' : 'text-rose-700'}">${res}</td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        printModalTitle.textContent = `Progress Report — ${row.student.name}`;
+        printableArea.innerHTML = `
+          <div class="max-w-xl mx-auto border-2 border-slate-800 rounded-xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b-2 border-slate-800 pb-3">
+              <div class="flex items-center gap-3">
+                ${logoHtml}
+                <div>
+                  <h1 class="text-base font-extrabold uppercase">${escapeHtml(state.settings.instituteName)}</h1>
+                  <p class="text-xs font-bold text-slate-700">STUDENT PROGRESS REPORT &mdash; ${escapeHtml(test.name)}</p>
+                </div>
+              </div>
+              <div class="text-right text-xs">
+                <p><strong>Date:</strong> ${escapeHtml(formatDateReadable(test.date))}</p>
+                <p><strong>Class:</strong> ${escapeHtml(state.settings.className)}</p>
+              </div>
+            </div>
+            <div class="flex justify-between text-xs bg-slate-100 p-2.5 rounded-lg font-bold">
+              <span>Student: ${escapeHtml(row.student.name)}</span>
+              <span>Roll No.: ${formatRoll(row.student.roll)}</span>
+            </div>
+            <table class="w-full border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100">
+                  <th class="border border-slate-400 px-3 py-1.5 text-left">Subject</th>
+                  <th class="border border-slate-400 px-3 py-1.5 text-center">Max Marks</th>
+                  <th class="border border-slate-400 px-3 py-1.5 text-center">Marks Obtained</th>
+                  <th class="border border-slate-400 px-3 py-1.5 text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody>${subRows}</tbody>
+            </table>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs font-extrabold bg-slate-50 border border-slate-300 rounded-lg p-2.5">
+              <div>Total: ${row.obtained} / ${row.totalMax}</div>
+              <div>Percentage: ${row.pct}%</div>
+              <div>Rank: ${row.rank ? `#${row.rank}` : '—'} (${row.status})</div>
+            </div>
+            <div class="grid grid-cols-3 gap-6 pt-8 text-center text-xs font-bold">
+              <div class="border-t border-slate-600 pt-1">Parent Signature</div>
+              <div class="border-t border-slate-600 pt-1">Class Teacher</div>
+              <div class="border-t border-slate-600 pt-1">Principal</div>
+            </div>
+          </div>
+        `;
+        printModal.classList.remove('hidden');
+      }
+
+      // =======================================================================
+      // Test Modal (Create / Edit Test & Subjects)
+      // =======================================================================
+      function addModalSubjectRow(name = '', maxMarks = 25, existingId = '') {
+        const row = document.createElement('div');
+        row.className = 'subject-edit-row flex items-center gap-2';
+        row.dataset.subId = existingId || 'sub_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+        row.innerHTML = `
+          <input type="text" required placeholder="Subject Name (e.g. Physics)" value="${escapeHtml(name)}" class="sub-name-input flex-1 px-3 py-1.5 text-xs sm:text-sm text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl" />
+          <input type="number" required min="1" max="500" placeholder="Max" value="${escapeHtml(maxMarks)}" class="sub-max-input w-20 px-2.5 py-1.5 text-center text-xs sm:text-sm font-bold text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl" />
+          <button type="button" class="remove-sub-btn px-2.5 py-1.5 text-xs font-bold text-rose-600 bg-rose-50 dark:bg-rose-500/15 rounded-lg">&times;</button>
+        `;
+        modalSubjectsContainer.appendChild(row);
+      }
+
+      function openTestModal(testToEdit = null) {
+        editingTestId = testToEdit ? testToEdit.id : null;
+        testModalTitle.textContent = testToEdit ? 'Edit Test & Subjects' : 'Create New Unit Test';
+        modalTestName.value = testToEdit ? testToEdit.name : `Unit Test ${state.tests.length + 1}`;
+        modalTestDate.value = testToEdit ? testToEdit.date : getTodayStr();
+        modalTestPassPct.value = testToEdit ? testToEdit.passPercent : 35;
+        modalSubjectsContainer.innerHTML = '';
+
+        if (testToEdit && testToEdit.subjects.length) {
+          testToEdit.subjects.forEach((sub) => addModalSubjectRow(sub.name, sub.maxMarks, sub.id));
+        } else {
+          addModalSubjectRow('Physics', 25);
+          addModalSubjectRow('Chemistry', 25);
+          addModalSubjectRow('Maths', 25);
+        }
+        testModal.classList.remove('hidden');
+      }
+
+      // =======================================================================
+      // CSV Export
+      // =======================================================================
+      function exportResultCsv() {
+        const test = getActiveTest();
+        if (!test) return;
+        const calc = computeTestResults(test);
+        const esc = (v) => `"${String(v).replace(/"/g, '""')}"`;
+        const headers = ['Roll No', 'Student Name', ...test.subjects.map((s) => `${s.name} (/${s.maxMarks})`), 'Total', 'Max Marks', 'Percentage', 'Rank', 'Status'];
+        const lines = [headers.map(esc).join(',')];
+
+        calc.rows.forEach((r) => {
+          const scores = test.subjects.map((sub) => {
+            const sc = r.subjectScores[sub.id];
+            return sc?.isAbsent ? 'AB' : sc?.num !== null ? sc.num : '';
+          });
+          lines.push([formatRoll(r.student.roll), r.student.name, ...scores, r.obtained, r.totalMax, `${r.pct}%`, r.rank || '', r.status].map(esc).join(','));
+        });
+
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${test.name.replace(/[^a-z0-9]+/gi, '_')}_Results.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Result CSV downloaded!');
+      }
+
+      // =======================================================================
+      // Event Listeners
+      // =======================================================================
+      document.getElementById('themeToggleBtn').addEventListener('click', () => applyTheme(state.settings.theme === 'dark' ? 'light' : 'dark'));
+      document.getElementById('themeToggleBtnDesktop').addEventListener('click', () => applyTheme(state.settings.theme === 'dark' ? 'light' : 'dark'));
+      navTabs.forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+      // Test Selector Bar
+      activeTestSelect.addEventListener('change', (e) => {
+        state.activeTestId = e.target.value;
+        saveState(false);
+        renderAll();
+      });
+      document.getElementById('newTestBtn').addEventListener('click', () => openTestModal(null));
+      document.getElementById('editTestBtn').addEventListener('click', () => {
+        const t = getActiveTest();
+        if (t) openTestModal(t);
+      });
+      document.getElementById('deleteTestBtn').addEventListener('click', () => {
+        const t = getActiveTest();
+        if (!t) return;
+        if (state.tests.length <= 1) {
+          showToast('Keep at least one test (you can edit it instead).');
+          return;
+        }
+        openConfirm('Delete Test?', `Delete "${t.name}" and all its entered marks?`, () => {
+          state.tests = state.tests.filter((x) => x.id !== t.id);
+          state.activeTestId = state.tests[0]?.id || '';
+          saveState();
+          renderAll();
+          showToast('Test deleted');
+        });
+      });
+
+      // Test Modal Events
+      document.getElementById('closeTestModalBtn').addEventListener('click', () => testModal.classList.add('hidden'));
+      document.getElementById('cancelTestModalBtn').addEventListener('click', () => testModal.classList.add('hidden'));
+      document.getElementById('addSubjectRowBtn').addEventListener('click', () => addModalSubjectRow('', 25));
+
+      modalSubjectsContainer.addEventListener('click', (e) => {
+        if (e.target.closest('.remove-sub-btn')) {
+          if (modalSubjectsContainer.querySelectorAll('.subject-edit-row').length > 1) {
+            e.target.closest('.subject-edit-row').remove();
+          } else {
+            showToast('A test needs at least 1 subject.');
+          }
+        }
+      });
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.preset;
+          modalSubjectsContainer.innerHTML = '';
+          if (p === 'single') {
+            addModalSubjectRow('Physics', 25);
+          } else if (p === 'pcm') {
+            addModalSubjectRow('Physics', 25);
+            addModalSubjectRow('Chemistry', 25);
+            addModalSubjectRow('Maths', 25);
+          } else if (p === 'pcb') {
+            addModalSubjectRow('Physics', 25);
+            addModalSubjectRow('Chemistry', 25);
+            addModalSubjectRow('Biology', 25);
+          } else if (p === 'pcmb') {
+            addModalSubjectRow('Physics', 25);
+            addModalSubjectRow('Chemistry', 25);
+            addModalSubjectRow('Maths', 25);
+            addModalSubjectRow('Biology', 25);
+          } else if (p === 'full') {
+            addModalSubjectRow('English', 50);
+            addModalSubjectRow('Physics', 50);
+            addModalSubjectRow('Chemistry', 50);
+            addModalSubjectRow('Maths', 50);
+            addModalSubjectRow('Biology', 50);
+          }
+        });
+      });
+
+      testModalForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rows = Array.from(modalSubjectsContainer.querySelectorAll('.subject-edit-row'));
+        const subjects = rows
+          .map((row) => ({
+            id: row.dataset.subId,
+            name: row.querySelector('.sub-name-input').value.trim(),
+            maxMarks: Math.max(1, Number(row.querySelector('.sub-max-input').value) || 25),
+          }))
+          .filter((s) => s.name);
+
+        if (!subjects.length) {
+          showToast('Add at least one subject.');
+          return;
+        }
+
+        if (editingTestId) {
+          const existing = state.tests.find((x) => x.id === editingTestId);
+          if (existing) {
+            existing.name = modalTestName.value.trim();
+            existing.date = modalTestDate.value;
+            existing.passPercent = Number(modalTestPassPct.value) || 35;
+            existing.subjects = subjects;
+          }
+          showToast('Test updated!');
+        } else {
+          const newTest = {
+            id: 'test_' + Date.now(),
+            name: modalTestName.value.trim(),
+            date: modalTestDate.value,
+            passPercent: Number(modalTestPassPct.value) || 35,
+            subjects,
+            marks: {},
+          };
+          state.tests.unshift(newTest);
+          state.activeTestId = newTest.id;
+          showToast('New test created!');
+        }
+        saveState();
+        testModal.classList.add('hidden');
+        renderAll();
+      });
+
+      // Marks Entry Inputs & AB Toggles
+      marksSearchInput.addEventListener('input', (e) => {
+        marksSearchQuery = e.target.value;
+        renderMarksTab();
+      });
+      document.querySelectorAll('.marks-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          marksFilter = btn.dataset.filter;
+          renderMarksTab();
+        });
+      });
+
+      marksTableBody.addEventListener('input', (e) => {
+        const inp = e.target.closest('[data-mark-input]');
+        if (!inp) return;
+        const test = getActiveTest();
+        if (!test) return;
+        const sid = inp.dataset.markInput;
+        const subId = inp.dataset.subId;
+        const sub = test.subjects.find((x) => x.id === subId);
+        const maxM = sub ? Number(sub.maxMarks) : 100;
+
+        if (!test.marks) test.marks = {};
+        if (!test.marks[sid]) test.marks[sid] = {};
+
+        const valStr = inp.value.trim();
+        if (valStr === '') {
+          delete test.marks[sid][subId];
+        } else {
+          let num = Number(valStr);
+          if (num > maxM) {
+            num = maxM;
+            inp.value = maxM;
+            showToast(`Max marks for ${sub?.name || 'subject'} is ${maxM}`);
+          }
+          if (num < 0) {
+            num = 0;
+            inp.value = 0;
+          }
+          test.marks[sid][subId] = num;
+        }
+        saveState();
+        updateRowSummaryCellsOnly(test);
+      });
+
+      marksTableBody.addEventListener('click', (e) => {
+        const abBtn = e.target.closest('[data-ab-toggle]');
+        if (!abBtn) return;
+        const test = getActiveTest();
+        if (!test) return;
+        const sid = abBtn.dataset.abToggle;
+        const subId = abBtn.dataset.subId;
+        if (!test.marks) test.marks = {};
+        if (!test.marks[sid]) test.marks[sid] = {};
+
+        if (test.marks[sid][subId] === 'AB') {
+          delete test.marks[sid][subId];
+        } else {
+          test.marks[sid][subId] = 'AB';
+        }
+        saveState();
+        renderMarksTab();
+      });
+
+      // Results Tab Events
+      document.querySelectorAll('.lang-toggle-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.settings.reportLang = btn.dataset.lang;
+          saveState();
+          renderResultsTab();
+        });
+      });
+
+      document.getElementById('printResultSheetBtn').addEventListener('click', openPrintResultSheet);
+      document.getElementById('exportResultCsvBtn').addEventListener('click', exportResultCsv);
+      document.getElementById('triggerPrintBtn').addEventListener('click', () => window.print());
+      document.getElementById('closePrintModalBtn').addEventListener('click', () => printModal.classList.add('hidden'));
+
+      parentReportList.addEventListener('click', (e) => {
+        const slipBtn = e.target.closest('[data-print-slip]');
+        if (slipBtn) {
+          openPrintStudentSlip(slipBtn.dataset.printSlip);
+          return;
+        }
+        const waBtn = e.target.closest('[data-send-wa]');
+        const smsBtn = e.target.closest('[data-send-sms]');
+        if (waBtn || smsBtn) {
+          const btn = waBtn || smsBtn;
+          const sid = btn.dataset.sendWa || btn.dataset.sendSms;
+          const ptype = btn.dataset.ptype || 'primary';
+          const test = getActiveTest();
+          const calc = computeTestResults(test);
+          const row = calc.rows.find((r) => r.student.id === sid);
+          if (!row) return;
+          const phone = cleanPhone(ptype === 'secondary' ? row.student.secondaryPhone : row.student.primaryPhone);
+          if (!phone) {
+            showToast('No parent phone saved for this student.');
+            return;
+          }
+          if (waBtn) {
+            const msg = buildParentReportMessage(row, test, false);
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+          } else {
+            const plain = buildParentReportMessage(row, test, true);
+            const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
+            window.location.href = `sms:+${phone}${isIos ? '&body=' : '?body='}${encodeURIComponent(plain)}`;
+          }
+        }
+      });
+
+      document.getElementById('multiSmsFailBtn').addEventListener('click', () => {
+        const test = getActiveTest();
+        if (!test) return;
+        const calc = computeTestResults(test);
+        const targets = calc.rows.filter((r) => r.status === 'FAIL' || r.status === 'ABSENT');
+        const phones = [];
+        const seen = new Set();
+        targets.forEach((r) => {
+          [r.student.primaryPhone, r.student.secondaryPhone].forEach((raw) => {
+            const c = cleanPhone(raw);
+            if (c && !seen.has(c)) {
+              seen.add(c);
+              phones.push('+' + c);
+            }
+          });
+        });
+        if (!phones.length) {
+          showToast('No failed or absent students with parent phone numbers!');
+          return;
+        }
+        const isMr = state.settings.reportLang === 'mr';
+        const msg = isMr
+          ? `नमस्कार पालक, ${test.name} (${state.settings.className}) चा निकाल जाहीर झाला आहे. आपला पाल्य अनुत्तीर्ण / गैरहजर आहे. कृपया महाविद्यालयात संपर्क साधावा. - ${state.settings.teacherName}`
+          : `Dear Parent, ${test.name} (${state.settings.className}) results are out. Your ward was absent or needs improvement. Kindly meet the class teacher. - ${state.settings.teacherName}`;
+        const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
+        window.location.href = `sms:${phones.join(',')}${isIos ? '&body=' : '?body='}${encodeURIComponent(msg)}`;
+        showToast(`Opened SMS for ${phones.length} parent(s)!`);
+      });
+
+      document.getElementById('syncGroupSummaryBtn').addEventListener('click', () => {
+        renderResultsTab();
+        showToast('Summary refreshed!');
+      });
+      groupSummaryTextarea.addEventListener('input', () => {
+        openGroupSummaryWaLink.href = `https://wa.me/?text=${encodeURIComponent(groupSummaryTextarea.value)}`;
+      });
+      document.getElementById('copyGroupSummaryBtn').addEventListener('click', () => {
+        copyTextSafe(groupSummaryTextarea.value, 'Group summary copied!');
+      });
+
+      // Roster & Settings Events
       document.getElementById('syncFromAttendanceBtn').addEventListener('click', () => {
         syncFromAttendanceLocalStorage(false);
       });
 
-      // 1-Click Import from Attendance App JSON
       document.getElementById('importAttendanceJsonInput').addEventListener('change', (e) => {
-// ... existing code ... -->
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (!Array.isArray(data.students)) {
+              showToast('Invalid Attendance backup JSON.');
+              return;
+            }
+            state.students = data.students
+              .map((s) => ({
+                id: s.id || 's_' + Math.random().toString(36).slice(2, 7),
+                roll: Number(s.roll) || 1,
+                name: s.name || 'Student',
+                primaryPhone: s.primaryPhone || s.phone || '',
+                secondaryPhone: s.secondaryPhone || '',
+              }))
+              .sort((a, b) => Number(a.roll) - Number(b.roll));
+            if (data.settings) {
+              if (data.settings.instituteName) state.settings.instituteName = data.settings.instituteName;
+              if (data.settings.className) state.settings.className = data.settings.className;
+              if (data.settings.teacherName) state.settings.teacherName = data.settings.teacherName;
+              if (data.settings.logoDataUrl) state.settings.logoDataUrl = data.settings.logoDataUrl;
+              if (data.settings.countryCode) state.settings.countryCode = data.settings.countryCode;
+            }
+            saveState();
+            newRollInput.value = getNextRoll();
+            renderAll();
+            showToast(`Imported ${state.students.length} students!`);
+          } catch (err) {
+            showToast('Could not read JSON file.');
+          } finally {
+            e.target.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      [
+        [instituteNameInput, 'instituteName'],
+        [classNameInput, 'className'],
+        [teacherNameInput, 'teacherName'],
+        [countryCodeInput, 'countryCode'],
+      ].forEach(([el, key]) => {
+        el.addEventListener('input', () => {
+          state.settings[key] = el.value;
+          saveState(false);
+          renderBranding();
+        });
+      });
+
+      document.getElementById('logoFileInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxDim = 220;
+            let w = img.width || maxDim;
+            let h = img.height || maxDim;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            state.settings.logoDataUrl = canvas.toDataURL('image/png', 0.9);
+            saveState();
+            renderBranding();
+            showToast('Logo updated!');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('exportBackupBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `unit_test_marks_backup_${getTodayStr()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Marks backup downloaded!');
+      });
+
+      document.getElementById('restoreBackupInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!Array.isArray(parsed.students) || !Array.isArray(parsed.tests)) {
+              showToast('Invalid Marks backup file.');
+              return;
+            }
+            state = parsed;
+            saveState();
+            applyTheme(state.settings.theme);
+            renderAll();
+            showToast('Backup restored!');
+          } catch (err) {
+            showToast('Could not read backup file.');
+          } finally {
+            e.target.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('addStudentForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const roll = parseInt(newRollInput.value, 10);
+        const name = newNameInput.value.trim();
+        if (!name || Number.isNaN(roll)) return;
+        state.students.push({
+          id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          roll,
+          name,
+          primaryPhone: newP1Input.value.trim(),
+          secondaryPhone: newP2Input.value.trim(),
+        });
+        state.students.sort((a, b) => Number(a.roll) - Number(b.roll));
+        saveState();
+        newNameInput.value = '';
+        newP1Input.value = '';
+        newP2Input.value = '';
+        newRollInput.value = getNextRoll();
+        renderAll();
+        showToast(`Added ${name}`);
+      });
+
+      rosterListContainer.addEventListener('click', (e) => {
+        const start = e.target.closest('[data-start-redit]');
+        if (start) {
+          editingRosterStudentId = start.dataset.startRedit;
+          renderRosterTab();
+          return;
+        }
+        if (e.target.closest('[data-cancel-redit]')) {
+          editingRosterStudentId = null;
+          renderRosterTab();
+          return;
+        }
+        const save = e.target.closest('[data-save-redit]');
+        if (save) {
+          const id = save.dataset.saveRedit;
+          const st = state.students.find((x) => x.id === id);
+          if (st) {
+            st.roll = parseInt(rosterListContainer.querySelector(`[data-eroll="${id}"]`).value, 10) || st.roll;
+            st.name = rosterListContainer.querySelector(`[data-ename="${id}"]`).value.trim() || st.name;
+            st.primaryPhone = rosterListContainer.querySelector(`[data-ep1="${id}"]`).value.trim();
+            st.secondaryPhone = rosterListContainer.querySelector(`[data-ep2="${id}"]`).value.trim();
+            state.students.sort((a, b) => Number(a.roll) - Number(b.roll));
+            editingRosterStudentId = null;
+            saveState();
+            renderAll();
+            showToast('Student updated!');
+          }
+          return;
+        }
+        const del = e.target.closest('[data-del-rstudent]');
+        if (del) {
+          state.students = state.students.filter((x) => x.id !== del.dataset.delRstudent);
+          saveState();
+          newRollInput.value = getNextRoll();
+          renderAll();
+          showToast('Student removed');
+        }
+      });
+
+      // Bulk Paste Modal
+      document.getElementById('openBulkModalBtn').addEventListener('click', () => bulkModal.classList.remove('hidden'));
+      document.getElementById('closeBulkModalBtn').addEventListener('click', () => bulkModal.classList.add('hidden'));
+
+      function handleBulkPaste(replace) {
+        const lines = bulkTextarea.value.split('\n').map((l) => l.trim()).filter(Boolean);
+        if (!lines.length) return;
+        if (replace) state.students = [];
+        let nextR = getNextRoll();
+        lines.forEach((line) => {
+          const parts = line.split(',').map((p) => p.trim());
+          let roll = nextR++;
+          let name = parts[0] || '';
+          let p1 = parts[1] || '';
+          let p2 = parts[2] || '';
+          if (/^\d+$/.test(parts[0]) && parts[1]) {
+            roll = parseInt(parts[0], 10);
+            name = parts[1];
+            p1 = parts[2] || '';
+            p2 = parts[3] || '';
+            nextR = Math.max(nextR, roll + 1);
+          }
+          if (name) {
+            state.students.push({
+              id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              roll,
+              name,
+              primaryPhone: p1,
+              secondaryPhone: p2,
+            });
+          }
+        });
+        state.students.sort((a, b) => Number(a.roll) - Number(b.roll));
+        saveState();
+        bulkTextarea.value = '';
+        bulkModal.classList.add('hidden');
+        newRollInput.value = getNextRoll();
+        renderAll();
+        showToast(`${replace ? 'Replaced with' : 'Added'} ${lines.length} student(s)!`);
+      }
+      document.getElementById('bulkAppendBtn').addEventListener('click', () => handleBulkPaste(false));
+      document.getElementById('bulkReplaceBtn').addEventListener('click', () => {
+        openConfirm('Replace Roster?', 'Replace all current students with the pasted list?', () => handleBulkPaste(true));
+      });
+
+      // Confirm Modal
+      document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+        pendingConfirmAction = null;
+        confirmModal.classList.add('hidden');
+      });
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        const fn = pendingConfirmAction;
+        pendingConfirmAction = null;
+        confirmModal.classList.add('hidden');
+        if (typeof fn === 'function') fn();
+      });
+
+      // =======================================================================
+      // Boot Application
+      // =======================================================================
+      loadState();
+      applyTheme(state.settings.theme);
+      newRollInput.value = getNextRoll();
+      switchTab('marks');
+      detectRepoLogo();
+    })();
+  </script>
+</body>
+</html>
